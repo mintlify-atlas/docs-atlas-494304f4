@@ -1,0 +1,465 @@
+---
+title: 'Cómputo API — Computing Equipment Endpoints'
+description: 'Manage computers, monitors, printers, and technology assets. Filter by brand, administrative unit, or physical condition with paginated results.'
+keywords: ['computo', 'equipo de computo', 'tecnología', 'inventario', 'patrimonio']
+---
+
+The Cómputo module tracks all computing and technology equipment — desktop computers, laptops, monitors, printers, scanners, and related peripherals. Records include serial numbers (comma-separated for multi-unit lots), brand, model, custodian, and physical condition.
+
+<Info>
+  All endpoints require a valid Bearer token. Include `Authorization: Bearer <token>` in every request header.
+</Info>
+
+---
+
+## List computing assets
+
+```
+GET /bienes/computo
+```
+
+Returns a paginated list of computing equipment records. You can combine `marca`, `unidad`, and `condicion` filters.
+
+### Query parameters
+
+<ParamField query="marca" type="string">
+  Filter by brand name (`MARCA`). Partial text match.
+</ParamField>
+
+<ParamField query="unidad" type="string">
+  Filter by administrative unit (`UNIDAD ADMINISTRATIVA`). Partial text match.
+</ParamField>
+
+<ParamField query="condicion" type="string">
+  Filter by physical condition. Accepted values: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number. Defaults to `1`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Records per page. Recommended maximum: `200`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/computo?marca=DELL&condicion=BUENO&page=1&limit=20" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registros obtenidos correctamente",
+      "data": [
+        {
+          "_id": "64b2e3c4d5f6a7b8c9d0e1f2",
+          "NO. DE RESGUARDO": 2011,
+          "NO. DE INVENTARIO": "COMP-4520",
+          "CLAVE ARMONIZADA": "1241-04-00-00",
+          "NOMBRE DEL RESGUARDANTE": "CARLOS MENDOZA RUIZ",
+          "UNIDAD ADMINISTRATIVA": "SISTEMAS MUNICIPALES",
+          "UBICACIÓN ACTUAL": "CUBÍCULO 3, EDIFICIO B",
+          "DESCRIPCIÓN FÍSICA DEL BIEN": "EQUIPO DE CÓMPUTO DE ESCRITORIO COMPLETO",
+          "MARCA": "DELL",
+          "MODELO": "OPTIPLEX 7090",
+          "NO. DE SERIE": "280090037, 280090038",
+          "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2022-01045",
+          "FECHA DE ADQUISICIÓN": "2022-01-20",
+          "VALOR DE ADQUISICIÓN": 18500.00,
+          "CONDICIÓN FÍSICA DEL BIEN ": "BUENO",
+          "OBSERVACIÓN": ""
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  The field `CONDICIÓN FÍSICA DEL BIEN ` includes a trailing space in the stored document key. This is a known data characteristic; send the field name exactly as shown when creating or updating records.
+</Note>
+
+---
+
+## Get computing asset statistics
+
+```
+GET /bienes/computo/stats
+```
+
+Returns aggregate counts and totals for the computing equipment inventory.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/computo/stats" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total": 890,
+        "por_condicion": {
+          "BUENO": 610,
+          "REGULAR": 210,
+          "MALO": 70
+        },
+        "valor_total": 12450000.00
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single computing asset
+
+```
+GET /bienes/computo/:id
+```
+
+Returns the full record for one computing asset.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the computo record.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/computo/64b2e3c4d5f6a7b8c9d0e1f2" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64b2e3c4d5f6a7b8c9d0e1f2",
+        "NO. DE RESGUARDO": 2011,
+        "NO. DE INVENTARIO": "COMP-4520",
+        "CLAVE ARMONIZADA": "1241-04-00-00",
+        "NOMBRE DEL RESGUARDANTE": "CARLOS MENDOZA RUIZ",
+        "UNIDAD ADMINISTRATIVA": "SISTEMAS MUNICIPALES",
+        "UBICACIÓN ACTUAL": "CUBÍCULO 3, EDIFICIO B",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "EQUIPO DE CÓMPUTO DE ESCRITORIO COMPLETO",
+        "MARCA": "DELL",
+        "MODELO": "OPTIPLEX 7090",
+        "NO. DE SERIE": "280090037, 280090038",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2022-01045",
+        "FECHA DE ADQUISICIÓN": "2022-01-20",
+        "VALOR DE ADQUISICIÓN": 18500.00,
+        "CONDICIÓN FÍSICA DEL BIEN ": "BUENO",
+        "OBSERVACIÓN": ""
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a computing asset
+
+```
+POST /bienes/computo
+```
+
+Creates a new computing equipment record.
+
+### Request body
+
+<ParamField body="NO. DE RESGUARDO" type="number" required>
+  Custody number assigned to the asset.
+</ParamField>
+
+<ParamField body="NO. DE INVENTARIO" type="string" required>
+  Official inventory identifier string (e.g., `COMP-4521`).
+</ParamField>
+
+<ParamField body="CLAVE ARMONIZADA" type="string" required>
+  Harmonized classification key.
+</ParamField>
+
+<ParamField body="NOMBRE DEL RESGUARDANTE" type="string" required>
+  Full name of the asset custodian.
+</ParamField>
+
+<ParamField body="UNIDAD ADMINISTRATIVA" type="string" required>
+  Administrative unit responsible for the asset.
+</ParamField>
+
+<ParamField body="UBICACIÓN ACTUAL" type="string" required>
+  Current physical location.
+</ParamField>
+
+<ParamField body="DESCRIPCIÓN FÍSICA DEL BIEN" type="string" required>
+  Physical description of the equipment.
+</ParamField>
+
+<ParamField body="MARCA" type="string" required>
+  Brand or manufacturer (e.g., `DELL`, `HP`, `LENOVO`).
+</ParamField>
+
+<ParamField body="MODELO" type="string" required>
+  Model designation.
+</ParamField>
+
+<ParamField body="NO. DE SERIE" type="string" required>
+  Serial number(s). For multi-unit lots, separate values with commas: `280090037, 280090038, 280090039`.
+</ParamField>
+
+<ParamField body="FACTURA O DOCUMENTO QUE AMPARA" type="string" required>
+  Invoice or supporting document reference.
+</ParamField>
+
+<ParamField body="FECHA DE ADQUISICIÓN" type="string" required>
+  Acquisition date string.
+</ParamField>
+
+<ParamField body="VALOR DE ADQUISICIÓN" type="number" required>
+  Acquisition value in MXN.
+</ParamField>
+
+<ParamField body="CONDICIÓN FÍSICA DEL BIEN " type="string" required>
+  Physical condition. One of: `BUENO`, `REGULAR`, `MALO`. Note the trailing space in the key name.
+</ParamField>
+
+<ParamField body="OBSERVACIÓN" type="string">
+  Optional notes.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/computo" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "NO. DE RESGUARDO": 2050,
+        "NO. DE INVENTARIO": "COMP-4521",
+        "CLAVE ARMONIZADA": "1241-04-00-00",
+        "NOMBRE DEL RESGUARDANTE": "ANA TORRES VEGA",
+        "UNIDAD ADMINISTRATIVA": "RECURSOS HUMANOS",
+        "UBICACIÓN ACTUAL": "MÓDULO RH, PLANTA BAJA",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "LAPTOP CON BATERÍA Y CARGADOR",
+        "MARCA": "HP",
+        "MODELO": "ELITEBOOK 840 G9",
+        "NO. DE SERIE": "5CG2340XKL",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-00512",
+        "FECHA DE ADQUISICIÓN": "2023-02-14",
+        "VALOR DE ADQUISICIÓN": 22000.00,
+        "CONDICIÓN FÍSICA DEL BIEN ": "BUENO",
+        "OBSERVACIÓN": "Incluye maletín de transporte"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Equipo creado correctamente",
+      "data": {
+        "_id": "64d0f1a2b3c4d5e6f7a8b9c0",
+        "NO. DE RESGUARDO": 2050,
+        "NO. DE INVENTARIO": "COMP-4521",
+        "MARCA": "HP",
+        "MODELO": "ELITEBOOK 840 G9",
+        "CONDICIÓN FÍSICA DEL BIEN ": "BUENO"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a computing asset
+
+```
+PUT /bienes/computo/:id
+```
+
+Replaces all fields on an existing computing asset record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the computo record to update.
+</ParamField>
+
+The request body accepts the same fields as `POST /bienes/computo`.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/computo/64d0f1a2b3c4d5e6f7a8b9c0" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "NO. DE RESGUARDO": 2050,
+        "NO. DE INVENTARIO": "COMP-4521",
+        "CLAVE ARMONIZADA": "1241-04-00-00",
+        "NOMBRE DEL RESGUARDANTE": "ANA TORRES VEGA",
+        "UNIDAD ADMINISTRATIVA": "RECURSOS HUMANOS",
+        "UBICACIÓN ACTUAL": "MÓDULO RH, PLANTA BAJA",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "LAPTOP CON BATERÍA Y CARGADOR",
+        "MARCA": "HP",
+        "MODELO": "ELITEBOOK 840 G9",
+        "NO. DE SERIE": "5CG2340XKL",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-00512",
+        "FECHA DE ADQUISICIÓN": "2023-02-14",
+        "VALOR DE ADQUISICIÓN": 22000.00,
+        "CONDICIÓN FÍSICA DEL BIEN ": "REGULAR",
+        "OBSERVACIÓN": "Bisagra de pantalla con juego"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Equipo actualizado correctamente",
+      "data": {
+        "_id": "64d0f1a2b3c4d5e6f7a8b9c0",
+        "CONDICIÓN FÍSICA DEL BIEN ": "REGULAR",
+        "OBSERVACIÓN": "Bisagra de pantalla con juego"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a computing asset
+
+```
+DELETE /bienes/computo/:id
+```
+
+Permanently removes a computing equipment record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the computo record to delete.
+</ParamField>
+
+<Warning>
+  Deletion is permanent. Confirm the record identifier before calling this endpoint.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/computo/64d0f1a2b3c4d5e6f7a8b9c0" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Equipo eliminado correctamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the operation.
+
+  <Expandable title="Computo fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="NO. DE RESGUARDO" type="number">
+      Custody number.
+    </ResponseField>
+    <ResponseField name="NO. DE INVENTARIO" type="string">
+      Inventory identifier.
+    </ResponseField>
+    <ResponseField name="CLAVE ARMONIZADA" type="string">
+      Harmonized classification key.
+    </ResponseField>
+    <ResponseField name="NOMBRE DEL RESGUARDANTE" type="string">
+      Custodian name.
+    </ResponseField>
+    <ResponseField name="UNIDAD ADMINISTRATIVA" type="string">
+      Administrative unit.
+    </ResponseField>
+    <ResponseField name="UBICACIÓN ACTUAL" type="string">
+      Current physical location.
+    </ResponseField>
+    <ResponseField name="DESCRIPCIÓN FÍSICA DEL BIEN" type="string">
+      Physical description.
+    </ResponseField>
+    <ResponseField name="MARCA" type="string">
+      Brand name.
+    </ResponseField>
+    <ResponseField name="MODELO" type="string">
+      Model designation.
+    </ResponseField>
+    <ResponseField name="NO. DE SERIE" type="string">
+      Serial number(s), comma-separated for lots.
+    </ResponseField>
+    <ResponseField name="FACTURA O DOCUMENTO QUE AMPARA" type="string">
+      Invoice or document reference.
+    </ResponseField>
+    <ResponseField name="FECHA DE ADQUISICIÓN" type="string">
+      Acquisition date.
+    </ResponseField>
+    <ResponseField name="VALOR DE ADQUISICIÓN" type="number">
+      Acquisition value in MXN.
+    </ResponseField>
+    <ResponseField name="CONDICIÓN FÍSICA DEL BIEN " type="string">
+      Physical condition (with trailing space in key): `BUENO`, `REGULAR`, or `MALO`.
+    </ResponseField>
+    <ResponseField name="OBSERVACIÓN" type="string">
+      Optional notes.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

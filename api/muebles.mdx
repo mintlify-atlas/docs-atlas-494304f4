@@ -1,0 +1,479 @@
+---
+title: 'Muebles API — Furniture Asset Endpoints'
+description: 'Create, retrieve, update, and delete municipal furniture records. Supports filtering by administrative unit, physical condition, and custodian name.'
+keywords: ['muebles', 'bienes muebles', 'furniture', 'patrimonio', 'inventario']
+---
+
+The Muebles module manages all municipal furniture assets — chairs, desks, cabinets, and other movable property. Each record tracks the custodian, administrative unit, physical condition, acquisition data, and harmonized classification key.
+
+<Info>
+  All endpoints in this module require a valid Bearer token obtained from the authentication flow. Requests without a valid token return `401 Unauthorized`.
+</Info>
+
+---
+
+## List muebles
+
+<Warning>
+  This endpoint can return large result sets. Use the `page` and `limit` parameters to paginate. The front-end client loads up to 10,000 records across multiple requests using a page size of 200.
+</Warning>
+
+```
+GET /bienes/muebles
+```
+
+Returns a paginated list of furniture assets. Apply optional filters to narrow results.
+
+### Query parameters
+
+<ParamField query="unidad" type="string">
+  Filter by administrative unit (`UNIDAD ADMINISTRATIVA`). Partial matches are supported.
+</ParamField>
+
+<ParamField query="condicion" type="string">
+  Filter by physical condition. Accepted values: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField query="resguardante" type="string">
+  Filter by custodian name (`NOMBRE DEL RESGUARDANTE`). Partial matches are supported.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number for pagination. Defaults to `1`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Number of records per page. Defaults to server-defined limit. Recommended maximum: `200`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/muebles?unidad=TESORERIA&condicion=BUENO&page=1&limit=20" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registros obtenidos correctamente",
+      "data": [
+        {
+          "_id": "64a1f2b3c4d5e6f7a8b9c0d1",
+          "NO. DE RESGUARDO": 1042,
+          "NO. DE INVENTARIO": 5318,
+          "CLAVE ARMONIZADA": "1241-01-00-00",
+          "NOMBRE DEL RESGUARDANTE": "JUAN PÉREZ GARCÍA",
+          "UNIDAD ADMINISTRATIVA": "TESORERÍA MUNICIPAL",
+          "UBICACIÓN ACTUAL": "OFICINA 204, PALACIO MUNICIPAL",
+          "DESCRIPCIÓN FÍSICA DEL BIEN": "ESCRITORIO DE MADERA COLOR CAFÉ CON 3 CAJONES",
+          "MARCA": "OFIMAK",
+          "MODELO": "EX-300",
+          "NO. DE SERIE": "SN-2021-00452",
+          "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2021-00891",
+          "FECHA DE ADQUISICIÓN": "2021-03-15",
+          "VALOR DE ADQUISICIÓN": 3500.00,
+          "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+          "OBSERVACIONES": ""
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get mueble statistics
+
+```
+GET /bienes/muebles/stats
+```
+
+Returns aggregate counts and totals for the furniture inventory.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/muebles/stats" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total": 2450,
+        "por_condicion": {
+          "BUENO": 1820,
+          "REGULAR": 480,
+          "MALO": 150
+        },
+        "valor_total": 8750000.00
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single mueble
+
+```
+GET /bienes/muebles/:id
+```
+
+Returns the full record for a single furniture asset by its MongoDB `_id`.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the mueble record.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/muebles/64a1f2b3c4d5e6f7a8b9c0d1" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64a1f2b3c4d5e6f7a8b9c0d1",
+        "NO. DE RESGUARDO": 1042,
+        "NO. DE INVENTARIO": 5318,
+        "CLAVE ARMONIZADA": "1241-01-00-00",
+        "NOMBRE DEL RESGUARDANTE": "JUAN PÉREZ GARCÍA",
+        "UNIDAD ADMINISTRATIVA": "TESORERÍA MUNICIPAL",
+        "UBICACIÓN ACTUAL": "OFICINA 204, PALACIO MUNICIPAL",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "ESCRITORIO DE MADERA COLOR CAFÉ CON 3 CAJONES",
+        "MARCA": "OFIMAK",
+        "MODELO": "EX-300",
+        "NO. DE SERIE": "SN-2021-00452",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2021-00891",
+        "FECHA DE ADQUISICIÓN": "2021-03-15",
+        "VALOR DE ADQUISICIÓN": 3500.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+        "OBSERVACIONES": ""
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a mueble
+
+```
+POST /bienes/muebles
+```
+
+Creates a new furniture asset record.
+
+### Request body
+
+<ParamField body="NO. DE RESGUARDO" type="number" required>
+  Custody number assigned to the asset.
+</ParamField>
+
+<ParamField body="NO. DE INVENTARIO" type="number" required>
+  Official inventory number.
+</ParamField>
+
+<ParamField body="CLAVE ARMONIZADA" type="string" required>
+  Harmonized classification key (e.g., `1241-01-00-00`).
+</ParamField>
+
+<ParamField body="NOMBRE DEL RESGUARDANTE" type="string" required>
+  Full name of the asset custodian.
+</ParamField>
+
+<ParamField body="UNIDAD ADMINISTRATIVA" type="string" required>
+  Administrative unit responsible for the asset.
+</ParamField>
+
+<ParamField body="UBICACIÓN ACTUAL" type="string" required>
+  Current physical location of the asset.
+</ParamField>
+
+<ParamField body="DESCRIPCIÓN FÍSICA DEL BIEN" type="string" required>
+  Detailed physical description of the furniture.
+</ParamField>
+
+<ParamField body="MARCA" type="string">
+  Brand or manufacturer name.
+</ParamField>
+
+<ParamField body="MODELO" type="string">
+  Model designation.
+</ParamField>
+
+<ParamField body="NO. DE SERIE" type="string">
+  Serial number.
+</ParamField>
+
+<ParamField body="FACTURA O DOCUMENTO QUE AMPARA" type="string">
+  Invoice or supporting document reference.
+</ParamField>
+
+<ParamField body="FECHA DE ADQUISICIÓN" type="string">
+  Acquisition date in `YYYY-MM-DD` format.
+</ParamField>
+
+<ParamField body="VALOR DE ADQUISICIÓN" type="number">
+  Acquisition value in MXN.
+</ParamField>
+
+<ParamField body="CONDICIÓN FÍSICA DEL BIEN" type="string" required>
+  Physical condition. One of: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField body="OBSERVACIONES" type="string">
+  Optional notes or remarks.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/muebles" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "NO. DE RESGUARDO": 1099,
+        "NO. DE INVENTARIO": 6001,
+        "CLAVE ARMONIZADA": "1241-02-00-00",
+        "NOMBRE DEL RESGUARDANTE": "MARÍA LÓPEZ HERNÁNDEZ",
+        "UNIDAD ADMINISTRATIVA": "PRESIDENCIA MUNICIPAL",
+        "UBICACIÓN ACTUAL": "SALA DE JUNTAS, PISO 1",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "SILLA EJECUTIVA GIRATORIA COLOR NEGRO",
+        "MARCA": "ERGOSIT",
+        "MODELO": "PRO-500",
+        "NO. DE SERIE": "ES-2023-00112",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-00234",
+        "FECHA DE ADQUISICIÓN": "2023-06-01",
+        "VALOR DE ADQUISICIÓN": 1800.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+        "OBSERVACIONES": ""
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Mueble creado correctamente",
+      "data": {
+        "_id": "64c9e1a2b3d4f5e6a7b8c9d0",
+        "NO. DE RESGUARDO": 1099,
+        "NO. DE INVENTARIO": 6001,
+        "CLAVE ARMONIZADA": "1241-02-00-00",
+        "NOMBRE DEL RESGUARDANTE": "MARÍA LÓPEZ HERNÁNDEZ",
+        "UNIDAD ADMINISTRATIVA": "PRESIDENCIA MUNICIPAL",
+        "UBICACIÓN ACTUAL": "SALA DE JUNTAS, PISO 1",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "SILLA EJECUTIVA GIRATORIA COLOR NEGRO",
+        "MARCA": "ERGOSIT",
+        "MODELO": "PRO-500",
+        "NO. DE SERIE": "ES-2023-00112",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-00234",
+        "FECHA DE ADQUISICIÓN": "2023-06-01",
+        "VALOR DE ADQUISICIÓN": 1800.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+        "OBSERVACIONES": ""
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a mueble
+
+```
+PUT /bienes/muebles/:id
+```
+
+Replaces all fields on an existing furniture record. Send the complete object including unchanged fields.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the mueble to update.
+</ParamField>
+
+### Request body
+
+The request body accepts the same fields as `POST /bienes/muebles`. All fields are replaced on the stored document.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/muebles/64c9e1a2b3d4f5e6a7b8c9d0" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "NO. DE RESGUARDO": 1099,
+        "NO. DE INVENTARIO": 6001,
+        "CLAVE ARMONIZADA": "1241-02-00-00",
+        "NOMBRE DEL RESGUARDANTE": "MARÍA LÓPEZ HERNÁNDEZ",
+        "UNIDAD ADMINISTRATIVA": "PRESIDENCIA MUNICIPAL",
+        "UBICACIÓN ACTUAL": "DESPACHO DEL PRESIDENTE, PISO 2",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "SILLA EJECUTIVA GIRATORIA COLOR NEGRO",
+        "MARCA": "ERGOSIT",
+        "MODELO": "PRO-500",
+        "NO. DE SERIE": "ES-2023-00112",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-00234",
+        "FECHA DE ADQUISICIÓN": "2023-06-01",
+        "VALOR DE ADQUISICIÓN": 1800.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "REGULAR",
+        "OBSERVACIONES": "Respaldo con desgaste menor"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Mueble actualizado correctamente",
+      "data": {
+        "_id": "64c9e1a2b3d4f5e6a7b8c9d0",
+        "CONDICIÓN FÍSICA DEL BIEN": "REGULAR",
+        "OBSERVACIONES": "Respaldo con desgaste menor"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a mueble
+
+```
+DELETE /bienes/muebles/:id
+```
+
+Permanently removes a furniture record. This action cannot be undone.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the mueble to delete.
+</ParamField>
+
+<Warning>
+  Deletion is permanent. There is no soft-delete or archive mechanism in this module.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/muebles/64c9e1a2b3d4f5e6a7b8c9d0" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Mueble eliminado correctamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+Every response uses the standard API envelope.
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload. A single object for single-resource endpoints; an array for list endpoints.
+
+  <Expandable title="Mueble fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="NO. DE RESGUARDO" type="number">
+      Custody number.
+    </ResponseField>
+    <ResponseField name="NO. DE INVENTARIO" type="number">
+      Inventory number.
+    </ResponseField>
+    <ResponseField name="CLAVE ARMONIZADA" type="string">
+      Harmonized classification key.
+    </ResponseField>
+    <ResponseField name="NOMBRE DEL RESGUARDANTE" type="string">
+      Full name of the custodian.
+    </ResponseField>
+    <ResponseField name="UNIDAD ADMINISTRATIVA" type="string">
+      Administrative unit.
+    </ResponseField>
+    <ResponseField name="UBICACIÓN ACTUAL" type="string">
+      Current physical location.
+    </ResponseField>
+    <ResponseField name="DESCRIPCIÓN FÍSICA DEL BIEN" type="string">
+      Detailed physical description.
+    </ResponseField>
+    <ResponseField name="MARCA" type="string">
+      Brand or manufacturer.
+    </ResponseField>
+    <ResponseField name="MODELO" type="string">
+      Model designation.
+    </ResponseField>
+    <ResponseField name="NO. DE SERIE" type="string">
+      Serial number.
+    </ResponseField>
+    <ResponseField name="FACTURA O DOCUMENTO QUE AMPARA" type="string">
+      Invoice or document reference.
+    </ResponseField>
+    <ResponseField name="FECHA DE ADQUISICIÓN" type="string">
+      Acquisition date.
+    </ResponseField>
+    <ResponseField name="VALOR DE ADQUISICIÓN" type="number">
+      Acquisition value in MXN.
+    </ResponseField>
+    <ResponseField name="CONDICIÓN FÍSICA DEL BIEN" type="string">
+      Physical condition: `BUENO`, `REGULAR`, or `MALO`.
+    </ResponseField>
+    <ResponseField name="OBSERVACIONES" type="string">
+      Optional notes.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

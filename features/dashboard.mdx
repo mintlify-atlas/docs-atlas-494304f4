@@ -1,0 +1,134 @@
+---
+title: 'Dashboard: inventory statistics at a glance'
+description: 'View asset totals per category, interpret the bar and donut distribution charts, and refresh statistics from the patrimony management dashboard.'
+---
+
+The dashboard is the first screen you see after logging in. It gives you an immediate, system-wide view of how many assets are registered in each inventory module — no need to open individual modules to check counts. Data is loaded from the `/bienes/stats` endpoint and presented in three visual sections: summary cards, a bar chart, and a donut chart.
+
+## Summary cards
+
+Eight cards appear at the top of the screen, one per category:
+
+<CardGroup cols={4}>
+  <Card title="Total bienes" icon="package">
+    Grand total of all assets registered across every module.
+  </Card>
+  <Card title="Muebles" icon="couch">
+    General municipal furniture and movable goods.
+  </Card>
+  <Card title="Vehículos" icon="car">
+    Municipal vehicle fleet owned by the municipality.
+  </Card>
+  <Card title="Cómputo" icon="laptop">
+    Computing and IT equipment assigned by department.
+  </Card>
+  <Card title="Balístico" icon="shield">
+    Ballistic protection gear and security equipment.
+  </Card>
+  <Card title="Inmuebles" icon="building">
+    Municipal real estate: land parcels and buildings.
+  </Card>
+  <Card title="Control" icon="clipboard-list">
+    Assets under special administrative oversight.
+  </Card>
+  <Card title="Catálogo" icon="book">
+    Harmonized classification entries in the catalog.
+  </Card>
+</CardGroup>
+
+Each card shows:
+- A color-gradient icon unique to that category
+- The category name
+- The total record count (formatted with thousands separator)
+- An **Actualizado** (Updated) badge in green confirming data is current
+
+While data is loading, the cards show an animated skeleton effect in place of values.
+
+## Bar chart — assets by type
+
+The SVG bar chart (left panel of the charts section) renders one bar per module that has at least one registered asset. The Y axis scales automatically to the module with the highest count. Each bar displays its numeric value above the bar for direct reading.
+
+Modules with zero records are excluded from the chart to keep it readable.
+
+## Donut chart — asset distribution
+
+The donut chart (right panel) shows the proportional share of each module relative to the total. The grand total number appears in the center of the ring. A legend to the right of the donut lists each module with its count and percentage.
+
+Use this chart to quickly identify which category holds the largest share of the patrimony.
+
+## Color coding
+
+Each category has a consistent color used across both charts and the summary cards:
+
+| Category | Color |
+|---|---|
+| Muebles | Cyan |
+| Cómputo | Blue |
+| Balístico | Violet |
+| Inmuebles | Pink |
+| Vehículos | Amber |
+| Control | Emerald |
+| Catálogo | Orange |
+
+## Loading behavior
+
+<Note>
+The dashboard uses a 5-minute local cache. If you have visited the dashboard recently, data appears immediately from cache and is then refreshed silently in the background without blocking the screen.
+</Note>
+
+On the first load (no cache), the screen shows animated skeletons while the API request is in progress. If the request fails and no cache is available, a notice appears inviting you to retry.
+
+### Cold-start delay
+
+The gateway runs on cloud infrastructure that automatically suspends idle services to reduce costs.
+
+<Warning>
+The first load of the day may take 15–30 seconds while the microservices wake up. This is normal and does not indicate an error. Once active, all subsequent requests respond in milliseconds.
+</Warning>
+
+When the dashboard loads, the application also sends silent requests to `/health` and `/auth/ping` in parallel to wake up the services before you navigate to other modules.
+
+## Refreshing statistics
+
+Click the **Actualizar** button (circular arrow icon) in the top-right of the dashboard. The button is disabled while a request is in progress to prevent duplicate calls.
+
+<Steps>
+  <Step title="Click Actualizar">
+    Locate the **Actualizar** button next to the welcome greeting. The icon begins spinning to indicate activity.
+  </Step>
+  <Step title="Wait for the server response">
+    The screen shows cached data while waiting. If the services are cold-starting, this may take a few extra seconds.
+  </Step>
+  <Step title="Verify the new values">
+    Cards and charts update automatically with the latest counts. The cache is refreshed with the new data.
+  </Step>
+</Steps>
+
+## Navigation from the dashboard
+
+The dashboard does not have direct navigation buttons to individual modules. Use the left sidebar at any time — each sidebar item corresponds to a module shown on the dashboard cards.
+
+## Roles and access
+
+All authenticated users have access to the dashboard. The summary cards always show the global count regardless of which modules a user's role permits. However, clicking a module in the sidebar is restricted by role permissions — if you don't have access to a module, you will see an access-denied screen when you try to open it.
+
+<Info>
+Dashboard counts reflect the total records in the database, not just those your role can manage. This is intentional — it provides a global view of the patrimony.
+</Info>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Why doesn't the grand total match the sum of all categories?">
+    There may be a brief discrepancy if the server is processing new records while you load the dashboard. Click **Actualizar** to sync the values.
+  </Accordion>
+  <Accordion title="Can I export the dashboard statistics?">
+    The dashboard displays data on screen but does not include its own export function. To export detailed lists, go to the relevant module and use the print function there.
+  </Accordion>
+  <Accordion title="How often does the data update automatically?">
+    The dashboard does not auto-refresh while open. The cache has a 5-minute TTL; once it expires, the next time you load the dashboard a fresh request is made. Use the **Actualizar** button to force an immediate update.
+  </Accordion>
+  <Accordion title="Do the charts print correctly?">
+    Yes. Both charts are built with pure SVG, so they render correctly when printing the page from the browser.
+  </Accordion>
+</AccordionGroup>

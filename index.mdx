@@ -1,97 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Sistema de Gestión de Bienes: Government Asset Management"
+description: "Track and control municipal assets — furniture, vehicles, real estate, and computing equipment — with role-based access and a custody audit trail."
 ---
 
-## Setting up
+The Sistema de Gestión de Bienes is a comprehensive patrimony management platform built for government entities. It provides a single place to register, track, assign, and audit every physical asset across departments — from desks and computers to vehicles and real estate — with full role-based access control and an auditable custody chain.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Create your account and register your first asset in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Log in, manage sessions, and understand user roles
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Inventory Modules" icon="boxes-stacked" href="/features/inventory-modules">
+    Explore all asset categories: furniture, vehicles, computing, and more
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Integrate with the REST API for programmatic asset management
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can manage
 
-Everything you need to create world-class documentation.
+The platform organizes assets into six dedicated inventory modules, each with its own search, filters, and statistics:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Muebles" icon="couch" href="/features/inventory-modules">
+    Furniture and general movable goods
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Cómputo" icon="laptop" href="/features/inventory-modules">
+    Computing equipment and peripherals
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Vehículos" icon="car" href="/features/inventory-modules">
+    Fleet vehicles with plates, make, and model
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Inmuebles" icon="building" href="/features/inventory-modules">
+    Real estate properties and land
   </Card>
-</Columns>
+  <Card title="Balístico" icon="shield" href="/features/inventory-modules">
+    Ballistic and security equipment
+  </Card>
+  <Card title="Control" icon="clipboard-list" href="/features/inventory-modules">
+    Controlled goods requiring special tracking
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started in 4 steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Log in to the system">
+    Navigate to the login page and enter your credentials. On first access, you will be prompted to accept the privacy notice and change your temporary password.
+  </Step>
+  <Step title="Explore the dashboard">
+    The dashboard shows real-time counts of every asset category. Use it to get a quick health check of your inventory and spot categories that need attention.
+  </Step>
+  <Step title="Register your first asset">
+    Go to any inventory module (for example, **Muebles**) and click **Nuevo**. Fill in the inventory number, description, condition, and area. Save to create the record.
+  </Step>
+  <Step title="Assign custody (resguardo)">
+    Open the asset record and create a resguardo to assign it to a responsible person. Transfers and finalization are tracked in the custody history.
+  </Step>
+</Steps>
+
+<Note>
+  Role permissions control what you can see and do. Administrators and Directors have full access, while Coordinators and Administrative Auxiliaries have read or limited write access depending on their assigned modules. Contact your administrator if you need additional permissions.
+</Note>

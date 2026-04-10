@@ -1,0 +1,466 @@
+---
+title: 'Control API — Controlled Goods Inventory Endpoints'
+description: 'CRUD endpoints for controlled goods requiring special oversight. Filter by administrative unit or physical condition (BUENO, REGULAR, MALO).'
+keywords: ['control', 'bienes control', 'inventario especial', 'patrimonio', 'condicion']
+---
+
+The Control module tracks assets subject to special administrative oversight — items that require closer monitoring due to their nature, value, or regulatory requirements. Records share a data structure similar to Muebles and Cómputo but include a dedicated `UNIDAD` field for unit classification alongside the standard inventory and resguardo fields.
+
+<Info>
+  All endpoints require a valid Bearer token. Include `Authorization: Bearer <token>` in every request header.
+</Info>
+
+---
+
+## List controlled assets
+
+```
+GET /bienes/control
+```
+
+Returns a paginated list of controlled goods records. Filter by administrative unit or physical condition.
+
+### Query parameters
+
+<ParamField query="unidad" type="string">
+  Filter by administrative unit (`UNIDAD ADMINISTRATIVA`). Partial text match.
+</ParamField>
+
+<ParamField query="condicion" type="string">
+  Filter by physical condition. Accepted values: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number. Defaults to `1`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Records per page. Recommended maximum: `200`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/control?condicion=BUENO&page=1&limit=20" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registros obtenidos correctamente",
+      "data": [
+        {
+          "_id": "64f5a6b7c8d9e0f1a2b3c4d5",
+          "NO. RESGUARDO": 3001,
+          "NO. DE INVENTARIO": "CTR-1045",
+          "CLAVE ARMONIZADA": "1241-07-00-00",
+          "NOMBRE DEL RESGUARDANTE": "ELENA RÍOS CASTILLO",
+          "UNIDAD ADMINISTRATIVA": "SERVICIOS PÚBLICOS",
+          "UBICACIÓN ACTUAL": "BODEGA CENTRAL, ESTANTE 4",
+          "UNIDAD": "PIEZA",
+          "DESCRIPCIÓN FÍSICA DEL BIEN": "CÁMARA DE VIDEOVIGILANCIA PTZ IP",
+          "MARCA": "HIKVISION",
+          "MODELO": "DS-2DE4425IW-DE",
+          "NO. DE SERIE": "HK-2022-00701",
+          "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2022-00943",
+          "FECHA DE ADQUISICIÓN": "2022-04-10",
+          "VALOR DE ADQUISICIÓN": 8500.00,
+          "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+          "OBSERVACIÓNES": ""
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get controlled assets statistics
+
+```
+GET /bienes/control/stats
+```
+
+Returns aggregate counts and totals for the controlled goods inventory.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/control/stats" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total": 340,
+        "por_condicion": {
+          "BUENO": 260,
+          "REGULAR": 65,
+          "MALO": 15
+        },
+        "valor_total": 4250000.00
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single controlled asset
+
+```
+GET /bienes/control/:id
+```
+
+Returns the full record for one controlled goods item.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the control record.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/control/64f5a6b7c8d9e0f1a2b3c4d5" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64f5a6b7c8d9e0f1a2b3c4d5",
+        "NO. RESGUARDO": 3001,
+        "NO. DE INVENTARIO": "CTR-1045",
+        "CLAVE ARMONIZADA": "1241-07-00-00",
+        "NOMBRE DEL RESGUARDANTE": "ELENA RÍOS CASTILLO",
+        "UNIDAD ADMINISTRATIVA": "SERVICIOS PÚBLICOS",
+        "UBICACIÓN ACTUAL": "BODEGA CENTRAL, ESTANTE 4",
+        "UNIDAD": "PIEZA",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "CÁMARA DE VIDEOVIGILANCIA PTZ IP",
+        "MARCA": "HIKVISION",
+        "MODELO": "DS-2DE4425IW-DE",
+        "NO. DE SERIE": "HK-2022-00701",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2022-00943",
+        "FECHA DE ADQUISICIÓN": "2022-04-10",
+        "VALOR DE ADQUISICIÓN": 8500.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+        "OBSERVACIÓNES": ""
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a controlled asset
+
+```
+POST /bienes/control
+```
+
+Creates a new controlled goods record.
+
+### Request body
+
+<ParamField body="NO. RESGUARDO" type="number" required>
+  Custody number assigned to the asset.
+</ParamField>
+
+<ParamField body="NO. DE INVENTARIO" type="string" required>
+  Official inventory identifier (e.g., `CTR-1046`).
+</ParamField>
+
+<ParamField body="CLAVE ARMONIZADA" type="string" required>
+  Harmonized classification key.
+</ParamField>
+
+<ParamField body="NOMBRE DEL RESGUARDANTE" type="string" required>
+  Full name of the asset custodian.
+</ParamField>
+
+<ParamField body="UNIDAD ADMINISTRATIVA" type="string" required>
+  Administrative unit responsible for the asset.
+</ParamField>
+
+<ParamField body="UBICACIÓN ACTUAL" type="string" required>
+  Current physical location.
+</ParamField>
+
+<ParamField body="UNIDAD" type="string" required>
+  Unit of measure or classification label (e.g., `PIEZA`, `JUEGO`, `KIT`).
+</ParamField>
+
+<ParamField body="DESCRIPCIÓN FÍSICA DEL BIEN" type="string" required>
+  Physical description of the asset.
+</ParamField>
+
+<ParamField body="MARCA" type="string" required>
+  Brand or manufacturer name.
+</ParamField>
+
+<ParamField body="MODELO" type="string" required>
+  Model designation.
+</ParamField>
+
+<ParamField body="NO. DE SERIE" type="string" required>
+  Serial number(s). Separate multiple values with commas.
+</ParamField>
+
+<ParamField body="FACTURA O DOCUMENTO QUE AMPARA" type="string" required>
+  Invoice or supporting document reference.
+</ParamField>
+
+<ParamField body="FECHA DE ADQUISICIÓN" type="string" required>
+  Acquisition date string.
+</ParamField>
+
+<ParamField body="VALOR DE ADQUISICIÓN" type="number" required>
+  Acquisition value in MXN.
+</ParamField>
+
+<ParamField body="CONDICIÓN FÍSICA DEL BIEN" type="string" required>
+  Physical condition. One of: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField body="OBSERVACIÓNES" type="string">
+  Optional notes. Note the accent on `OBSERVACIÓNES`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/control" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "NO. RESGUARDO": 3060,
+        "NO. DE INVENTARIO": "CTR-1100",
+        "CLAVE ARMONIZADA": "1241-07-00-00",
+        "NOMBRE DEL RESGUARDANTE": "MARCO PÉREZ IBARRA",
+        "UNIDAD ADMINISTRATIVA": "SEGURIDAD PÚBLICA",
+        "UBICACIÓN ACTUAL": "CUARTO DE CONTROL, PISO 1",
+        "UNIDAD": "JUEGO",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "RADIO DE COMUNICACIÓN PORTÁTIL CON CARGADOR",
+        "MARCA": "MOTOROLA",
+        "MODELO": "DP4801E",
+        "NO. DE SERIE": "MOT-2023-01100",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-01800",
+        "FECHA DE ADQUISICIÓN": "2023-09-01",
+        "VALOR DE ADQUISICIÓN": 12000.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "BUENO",
+        "OBSERVACIÓNES": ""
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Bien de control creado exitosamente",
+      "data": {
+        "_id": "65b1c2d3e4f5a6b7c8d9e0f1",
+        "NO. RESGUARDO": 3060,
+        "NO. DE INVENTARIO": "CTR-1100",
+        "CONDICIÓN FÍSICA DEL BIEN": "BUENO"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a controlled asset
+
+```
+PUT /bienes/control/:id
+```
+
+Replaces all fields on an existing controlled goods record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the control record to update.
+</ParamField>
+
+The request body accepts the same fields as `POST /bienes/control`.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/control/65b1c2d3e4f5a6b7c8d9e0f1" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "NO. RESGUARDO": 3060,
+        "NO. DE INVENTARIO": "CTR-1100",
+        "CLAVE ARMONIZADA": "1241-07-00-00",
+        "NOMBRE DEL RESGUARDANTE": "MARCO PÉREZ IBARRA",
+        "UNIDAD ADMINISTRATIVA": "SEGURIDAD PÚBLICA",
+        "UBICACIÓN ACTUAL": "CUARTO DE CONTROL, PISO 1",
+        "UNIDAD": "JUEGO",
+        "DESCRIPCIÓN FÍSICA DEL BIEN": "RADIO DE COMUNICACIÓN PORTÁTIL CON CARGADOR",
+        "MARCA": "MOTOROLA",
+        "MODELO": "DP4801E",
+        "NO. DE SERIE": "MOT-2023-01100",
+        "FACTURA O DOCUMENTO QUE AMPARA": "FAC-2023-01800",
+        "FECHA DE ADQUISICIÓN": "2023-09-01",
+        "VALOR DE ADQUISICIÓN": 12000.00,
+        "CONDICIÓN FÍSICA DEL BIEN": "REGULAR",
+        "OBSERVACIÓNES": "Antena con leve daño, funcional"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Bien de control actualizado exitosamente",
+      "data": {
+        "_id": "65b1c2d3e4f5a6b7c8d9e0f1",
+        "CONDICIÓN FÍSICA DEL BIEN": "REGULAR",
+        "OBSERVACIÓNES": "Antena con leve daño, funcional"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a controlled asset
+
+```
+DELETE /bienes/control/:id
+```
+
+Permanently removes a controlled goods record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the control record to delete.
+</ParamField>
+
+<Warning>
+  Deletion is permanent. Controlled goods records may have audit implications. Confirm proper decommissioning before deleting.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/control/65b1c2d3e4f5a6b7c8d9e0f1" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Bien de control eliminado exitosamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the operation.
+
+  <Expandable title="Control fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="NO. RESGUARDO" type="number">
+      Custody number.
+    </ResponseField>
+    <ResponseField name="NO. DE INVENTARIO" type="string">
+      Inventory identifier.
+    </ResponseField>
+    <ResponseField name="CLAVE ARMONIZADA" type="string">
+      Harmonized classification key.
+    </ResponseField>
+    <ResponseField name="NOMBRE DEL RESGUARDANTE" type="string">
+      Custodian name.
+    </ResponseField>
+    <ResponseField name="UNIDAD ADMINISTRATIVA" type="string">
+      Administrative unit.
+    </ResponseField>
+    <ResponseField name="UBICACIÓN ACTUAL" type="string">
+      Current physical location.
+    </ResponseField>
+    <ResponseField name="UNIDAD" type="string">
+      Unit of measure or classification.
+    </ResponseField>
+    <ResponseField name="DESCRIPCIÓN FÍSICA DEL BIEN" type="string">
+      Physical description.
+    </ResponseField>
+    <ResponseField name="MARCA" type="string">
+      Brand name.
+    </ResponseField>
+    <ResponseField name="MODELO" type="string">
+      Model designation.
+    </ResponseField>
+    <ResponseField name="NO. DE SERIE" type="string">
+      Serial number(s), comma-separated for lots.
+    </ResponseField>
+    <ResponseField name="FACTURA O DOCUMENTO QUE AMPARA" type="string">
+      Invoice or document reference.
+    </ResponseField>
+    <ResponseField name="FECHA DE ADQUISICIÓN" type="string">
+      Acquisition date.
+    </ResponseField>
+    <ResponseField name="VALOR DE ADQUISICIÓN" type="number">
+      Acquisition value in MXN.
+    </ResponseField>
+    <ResponseField name="CONDICIÓN FÍSICA DEL BIEN" type="string">
+      Physical condition: `BUENO`, `REGULAR`, or `MALO`.
+    </ResponseField>
+    <ResponseField name="OBSERVACIÓNES" type="string">
+      Optional notes (note accent in key name).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

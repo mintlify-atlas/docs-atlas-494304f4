@@ -1,0 +1,501 @@
+---
+title: 'Vehículos API — Municipal Fleet Asset Endpoints'
+description: 'Track the municipal vehicle fleet including plates, series, engine numbers, physical condition, circulation cards, and verification status.'
+keywords: ['vehiculos', 'flota vehicular', 'placas', 'patrimonio', 'inventario']
+---
+
+The Vehículos module manages the complete municipal vehicle fleet. Each record stores the vehicle identification key, plates, registration (matrícula), series, engine number, physical condition, circulation card status, annual verification, tenencia, invoice data, and the assigned custodian.
+
+<Info>
+  All endpoints require a valid Bearer token. Include `Authorization: Bearer <token>` in every request header.
+</Info>
+
+---
+
+## List vehicles
+
+```
+GET /bienes/vehiculos
+```
+
+Returns a paginated list of municipal vehicle records. Filter by brand or physical state.
+
+### Query parameters
+
+<ParamField query="marca" type="string">
+  Filter by vehicle brand (`Marca`). Partial text match.
+</ParamField>
+
+<ParamField query="estado" type="string">
+  Filter by physical state (`Estado fisico del vehículo`). Accepted values: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number. Defaults to `1`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Records per page. Recommended maximum: `200`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/vehiculos?marca=CHEVROLET&estado=BUENO&page=1&limit=20" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registros obtenidos correctamente",
+      "data": [
+        {
+          "_id": "64d4e5f6a7b8c9d0e1f2a3b4",
+          "CLAVE ": "VH-0041",
+          "Marca": "CHEVROLET",
+          "Tipo": "CAMIONETA",
+          "Color": "BLANCO",
+          "Placas": "ABC-123-4",
+          "MatrÍcula": "MAT-2021-0041",
+          "Serie": "1GCDT14X0K2100041",
+          "No. de Motor": "L59-0041",
+          "Tarjeta de circulación": "TC-2021-00041",
+          "Verificación": "VIGENTE 2024",
+          "Tenencia": "AL CORRIENTE",
+          "Estado fisico del vehículo": "BUENO",
+          "No. De Factura": "FAC-2021-00882",
+          "Valor Factura": 285000.00,
+          "Precio en libros": 200000.00,
+          "Nombre del Resguardante": "LUIS HERNÁNDEZ MARTÍNEZ",
+          "Propiedad del Ayuntamiento / Comodato": "AYUNTAMIENTO",
+          "Ubicación": "PARQUE VEHICULAR, PATIO TRASERO",
+          "Observaciones": ""
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get vehicle statistics
+
+```
+GET /bienes/vehiculos/stats
+```
+
+Returns aggregate counts and valuations for the vehicle fleet.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/vehiculos/stats" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total": 124,
+        "por_estado": {
+          "BUENO": 89,
+          "REGULAR": 28,
+          "MALO": 7
+        },
+        "valor_total_factura": 32500000.00,
+        "valor_total_libros": 21000000.00
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single vehicle
+
+```
+GET /bienes/vehiculos/:id
+```
+
+Returns the full record for one vehicle.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the vehicle record.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/vehiculos/64d4e5f6a7b8c9d0e1f2a3b4" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64d4e5f6a7b8c9d0e1f2a3b4",
+        "CLAVE ": "VH-0041",
+        "Marca": "CHEVROLET",
+        "Tipo": "CAMIONETA",
+        "Color": "BLANCO",
+        "Placas": "ABC-123-4",
+        "MatrÍcula": "MAT-2021-0041",
+        "Serie": "1GCDT14X0K2100041",
+        "No. de Motor": "L59-0041",
+        "Tarjeta de circulación": "TC-2021-00041",
+        "Verificación": "VIGENTE 2024",
+        "Tenencia": "AL CORRIENTE",
+        "Estado fisico del vehículo": "BUENO",
+        "No. De Factura": "FAC-2021-00882",
+        "Valor Factura": 285000.00,
+        "Precio en libros": 200000.00,
+        "Nombre del Resguardante": "LUIS HERNÁNDEZ MARTÍNEZ",
+        "Propiedad del Ayuntamiento / Comodato": "AYUNTAMIENTO",
+        "Ubicación": "PARQUE VEHICULAR, PATIO TRASERO",
+        "Observaciones": ""
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a vehicle
+
+```
+POST /bienes/vehiculos
+```
+
+Creates a new vehicle record in the fleet registry.
+
+### Request body
+
+<ParamField body="CLAVE " type="string" required>
+  Internal vehicle key identifier (note the trailing space). Example: `VH-0125`.
+</ParamField>
+
+<ParamField body="Marca" type="string" required>
+  Vehicle brand (e.g., `CHEVROLET`, `FORD`, `TOYOTA`).
+</ParamField>
+
+<ParamField body="Tipo" type="string" required>
+  Vehicle type (e.g., `CAMIONETA`, `SEDAN`, `MOTOCICLETA`).
+</ParamField>
+
+<ParamField body="Color" type="string" required>
+  Vehicle color.
+</ParamField>
+
+<ParamField body="Placas" type="string" required>
+  License plate number.
+</ParamField>
+
+<ParamField body="MatrÍcula" type="string" required>
+  Registration number (matrícula). Note the accent on the Í.
+</ParamField>
+
+<ParamField body="Serie" type="string" required>
+  Vehicle identification number (VIN / serie).
+</ParamField>
+
+<ParamField body="No. de Motor" type="string" required>
+  Engine number.
+</ParamField>
+
+<ParamField body="Tarjeta de circulación" type="string" required>
+  Circulation card identifier.
+</ParamField>
+
+<ParamField body="Verificación" type="string" required>
+  Current emission verification status (e.g., `VIGENTE 2024`).
+</ParamField>
+
+<ParamField body="Tenencia" type="string" required>
+  Annual tax (tenencia) payment status (e.g., `AL CORRIENTE`).
+</ParamField>
+
+<ParamField body="Estado fisico del vehículo" type="string" required>
+  Physical condition. One of: `BUENO`, `REGULAR`, `MALO`.
+</ParamField>
+
+<ParamField body="No. De Factura" type="string" required>
+  Invoice number.
+</ParamField>
+
+<ParamField body="Valor Factura" type="number" required>
+  Invoice value in MXN.
+</ParamField>
+
+<ParamField body="Precio en libros" type="number" required>
+  Book value in MXN.
+</ParamField>
+
+<ParamField body="Nombre del Resguardante" type="string" required>
+  Full name of the vehicle custodian.
+</ParamField>
+
+<ParamField body="Propiedad del Ayuntamiento / Comodato" type="string" required>
+  Ownership type: `AYUNTAMIENTO` or `COMODATO`.
+</ParamField>
+
+<ParamField body="Ubicación" type="string" required>
+  Current parking or storage location.
+</ParamField>
+
+<ParamField body="Observaciones" type="string">
+  Optional notes.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/vehiculos" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "CLAVE ": "VH-0125",
+        "Marca": "FORD",
+        "Tipo": "PICK-UP",
+        "Color": "ROJO",
+        "Placas": "XYZ-456-7",
+        "MatrÍcula": "MAT-2023-0125",
+        "Serie": "1FTFW1ET0NKE00125",
+        "No. de Motor": "6CYL-0125",
+        "Tarjeta de circulación": "TC-2023-00125",
+        "Verificación": "VIGENTE 2024",
+        "Tenencia": "AL CORRIENTE",
+        "Estado fisico del vehículo": "BUENO",
+        "No. De Factura": "FAC-2023-01200",
+        "Valor Factura": 420000.00,
+        "Precio en libros": 420000.00,
+        "Nombre del Resguardante": "ROSA MARTÍNEZ DÍAZ",
+        "Propiedad del Ayuntamiento / Comodato": "AYUNTAMIENTO",
+        "Ubicación": "PARQUE VEHICULAR, BAHÍA 12",
+        "Observaciones": ""
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Vehículo creado exitosamente",
+      "data": {
+        "_id": "64f0a1b2c3d4e5f6a7b8c9d0",
+        "CLAVE ": "VH-0125",
+        "Marca": "FORD",
+        "Placas": "XYZ-456-7",
+        "Estado fisico del vehículo": "BUENO"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a vehicle
+
+```
+PUT /bienes/vehiculos/:id
+```
+
+Replaces all fields on an existing vehicle record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the vehicle to update.
+</ParamField>
+
+The request body accepts the same fields as `POST /bienes/vehiculos`.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/vehiculos/64f0a1b2c3d4e5f6a7b8c9d0" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "CLAVE ": "VH-0125",
+        "Marca": "FORD",
+        "Tipo": "PICK-UP",
+        "Color": "ROJO",
+        "Placas": "XYZ-456-7",
+        "MatrÍcula": "MAT-2023-0125",
+        "Serie": "1FTFW1ET0NKE00125",
+        "No. de Motor": "6CYL-0125",
+        "Tarjeta de circulación": "TC-2023-00125",
+        "Verificación": "VIGENTE 2025",
+        "Tenencia": "AL CORRIENTE",
+        "Estado fisico del vehículo": "REGULAR",
+        "No. De Factura": "FAC-2023-01200",
+        "Valor Factura": 420000.00,
+        "Precio en libros": 336000.00,
+        "Nombre del Resguardante": "ROSA MARTÍNEZ DÍAZ",
+        "Propiedad del Ayuntamiento / Comodato": "AYUNTAMIENTO",
+        "Ubicación": "PARQUE VEHICULAR, BAHÍA 12",
+        "Observaciones": "Golpe menor en defensa trasera"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Vehículo actualizado exitosamente",
+      "data": {
+        "_id": "64f0a1b2c3d4e5f6a7b8c9d0",
+        "Estado fisico del vehículo": "REGULAR",
+        "Observaciones": "Golpe menor en defensa trasera"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a vehicle
+
+```
+DELETE /bienes/vehiculos/:id
+```
+
+Permanently removes a vehicle record from the fleet registry.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the vehicle to delete.
+</ParamField>
+
+<Warning>
+  Deletion is permanent. Verify the vehicle identifier and confirm decommissioning procedures before calling this endpoint.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/vehiculos/64f0a1b2c3d4e5f6a7b8c9d0" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Vehículo eliminado exitosamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the operation.
+
+  <Expandable title="Vehiculo fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="CLAVE " type="string">
+      Internal vehicle key (trailing space is part of the key).
+    </ResponseField>
+    <ResponseField name="Marca" type="string">
+      Brand name.
+    </ResponseField>
+    <ResponseField name="Tipo" type="string">
+      Vehicle type.
+    </ResponseField>
+    <ResponseField name="Color" type="string">
+      Vehicle color.
+    </ResponseField>
+    <ResponseField name="Placas" type="string">
+      License plate.
+    </ResponseField>
+    <ResponseField name="MatrÍcula" type="string">
+      Registration number.
+    </ResponseField>
+    <ResponseField name="Serie" type="string">
+      VIN / series number.
+    </ResponseField>
+    <ResponseField name="No. de Motor" type="string">
+      Engine number.
+    </ResponseField>
+    <ResponseField name="Tarjeta de circulación" type="string">
+      Circulation card.
+    </ResponseField>
+    <ResponseField name="Verificación" type="string">
+      Emission verification status.
+    </ResponseField>
+    <ResponseField name="Tenencia" type="string">
+      Annual tax payment status.
+    </ResponseField>
+    <ResponseField name="Estado fisico del vehículo" type="string">
+      Physical condition: `BUENO`, `REGULAR`, or `MALO`.
+    </ResponseField>
+    <ResponseField name="No. De Factura" type="string">
+      Invoice number.
+    </ResponseField>
+    <ResponseField name="Valor Factura" type="number">
+      Invoice value in MXN.
+    </ResponseField>
+    <ResponseField name="Precio en libros" type="number">
+      Book value in MXN.
+    </ResponseField>
+    <ResponseField name="Nombre del Resguardante" type="string">
+      Vehicle custodian name.
+    </ResponseField>
+    <ResponseField name="Propiedad del Ayuntamiento / Comodato" type="string">
+      Ownership type.
+    </ResponseField>
+    <ResponseField name="Ubicación" type="string">
+      Storage or parking location.
+    </ResponseField>
+    <ResponseField name="Observaciones" type="string">
+      Optional notes.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

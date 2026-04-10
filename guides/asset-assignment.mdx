@@ -1,0 +1,129 @@
+---
+title: 'Assigning and transferring asset custody (resguardos)'
+description: 'Understand how resguardos work and follow step-by-step workflows to assign, transfer, and finalize asset custody assignments in the system.'
+keywords: ['resguardo', 'custody', 'assignment', 'transfer', 'finalize', 'bienes', 'personas']
+---
+
+A **resguardo** is the formal record that links a specific asset (bien) to the person responsible for it. Every time an asset changes hands — whether it is issued to a new employee, moved to a different department, or returned at the end of its service — a resguardo event is recorded. This chain of custody is the primary audit trail that the municipality uses to demonstrate accountability over public property. Without complete resguardo records, assets cannot be formally verified during physical inventory audits.
+
+## Prerequisites
+
+Before you can create or modify resguardos, two records must already exist in the system:
+
+- **The asset** — it must be registered in one of the inventory modules (Muebles, Cómputo, Inmuebles, Vehículos, Balístico, or Control) and appear in the **Bienes** catalog.
+- **The person** — they must be registered in the **Personas** module with a full name (`nombre_completo`) and an assigned area.
+
+If either record is missing, create it first before opening the Resguardos module.
+
+## Role requirements
+
+| Action | Minimum role |
+|---|---|
+| View resguardos | All authenticated users |
+| Create a new resguardo | Coordinador and above |
+| Transfer custody | Coordinador and above |
+| Finalize a resguardo | Director and above |
+
+Contact your system administrator if you receive a "permission denied" error when attempting any of these actions.
+
+## Assigning an asset to a person
+
+<Steps>
+  <Step title="Open the Resguardos module">
+    Click **Resguardos** in the left navigation. The module displays cards for all currently active resguardos. If you want to see finalized (inactive) records, click the **Activos** toggle button in the top-right — it will switch to **Todos**.
+  </Step>
+  <Step title="Click Nuevo Resguardo">
+    The button appears next to the toggle in the top-right corner. A modal dialog opens with the new resguardo form.
+  </Step>
+  <Step title="Select the asset (Bien)">
+    The **Bien** dropdown lists all assets registered in the Bienes catalog. Each option shows the asset's inventory number and description — for example, `INV-0042 - Silla ejecutiva negra`. Select the asset you are assigning.
+
+    If the asset does not appear in the list, it has not been registered in the Bienes catalog. Go to the appropriate inventory module, add the record, and then return here.
+  </Step>
+  <Step title="Select the person (Persona)">
+    The **Persona** dropdown lists all active persons registered in the Personas module. Select the person who will take custody.
+  </Step>
+  <Step title="Add observations (optional)">
+    Use the **Observaciones** text area to document anything relevant to this assignment — for example, the physical condition of the asset at the time of handover, the reason for assignment, or any known defects. This text becomes part of the permanent record.
+  </Step>
+  <Step title="Click Crear">
+    The system creates the resguardo with `activo: true` and records today's date as the `fecha_asignacion`. A success toast confirms the operation and the new card appears in the list.
+  </Step>
+</Steps>
+
+<Note>
+Each asset can have only one active resguardo at a time. If you try to create a second active resguardo for an asset that already has one, use the **Transfer** workflow instead — it automatically closes the current resguardo and opens a new one.
+</Note>
+
+## Transferring custody
+
+Use this workflow when an employee leaves, changes roles, or when assets are reassigned between departments.
+
+<Steps>
+  <Step title="Find the active resguardo">
+    In the Resguardos module, locate the card for the asset you want to transfer. The card shows the asset name, current resguardante, and assignment date. Only active resguardos (green status badge) can be transferred.
+  </Step>
+  <Step title="Click Transferir">
+    On the resguardo card, click the **Transferir** button. A modal opens showing the current asset and the current responsible person — verify these are correct before proceeding.
+  </Step>
+  <Step title="Select the new person">
+    In the **Nueva Persona** dropdown, select the person who will receive custody. This person must already exist in the Personas module.
+  </Step>
+  <Step title="Add transfer observations">
+    Document the reason for the transfer in the **Observaciones de transferencia** field. Good examples: "Employee left the organization on 2026-03-15", "Reassigned to Dirección de Obras Públicas", or "Transferred due to departmental restructuring."
+  </Step>
+  <Step title="Click Transferir">
+    The system calls the `/api/resguardos/transferir` endpoint, which closes the current resguardo and creates a new one for the new person in a single atomic operation. Both records remain in the system — the old one with `activo: false` and a `fecha_finalizacion`, and the new one with `activo: true`.
+  </Step>
+</Steps>
+
+## Finalizing a resguardo
+
+Finalize a resguardo when an asset is returned to storage, decommissioned, transferred to another institution, or otherwise no longer in anyone's personal custody.
+
+<Steps>
+  <Step title="Locate the active resguardo">
+    Find the resguardo card for the asset in the **Resguardos** module. Only active resguardos can be finalized.
+  </Step>
+  <Step title="Click Finalizar">
+    On the resguardo card, click the **Finalizar** button. A browser confirmation dialog asks: "¿Estás seguro de finalizar este resguardo?" — click **Aceptar** to proceed.
+  </Step>
+  <Step title="Confirm the result">
+    The system marks the resguardo as `activo: false` and records today's date as `fecha_finalizacion`. The card either disappears from the active view or is grayed out, depending on your current filter. A success toast confirms the operation.
+  </Step>
+</Steps>
+
+<Warning>
+Finalizing a resguardo does not delete the asset record or remove it from the inventory module. The asset remains in the system and can be assigned again via a new resguardo. However, once finalized, a resguardo cannot be re-opened — you must create a fresh one if the same person needs custody again.
+</Warning>
+
+## Viewing custody history
+
+The Resguardos module shows both active and inactive records depending on the toggle state:
+
+- **Activos** (default) — shows only resguardos where `activo: true`.
+- **Todos** — shows all resguardos, including finalized ones. Finalized cards display a gray status badge and a **Fecha de finalización** field.
+
+Each resguardo card shows:
+
+- Asset name and resguardo ID
+- Person the asset is assigned to
+- Assignment date
+- Finalization date (if applicable)
+- Observations
+
+To see the full history of who has held a specific asset, click **Todos** and use the browser's built-in search (Ctrl+F / Cmd+F) to search by asset name, or apply server-side filters.
+
+## Filtering resguardos
+
+The API for resguardos supports three query parameters that you can use through the toggle and future filter UI elements:
+
+| Parameter | Description | Example |
+|---|---|---|
+| `activos` | `true` returns only active, `false` returns only finalized | `?activos=true` |
+| `persona` | Filter by partial person name | `?persona=García` |
+| `bien` | Filter by partial asset name or number | `?bien=silla` |
+
+<Tip>
+If you need to audit all assets ever held by a specific person — for example, during an exit interview — use the `persona` filter. This gives you a complete list of every resguardo, active or not, associated with that individual.
+</Tip>

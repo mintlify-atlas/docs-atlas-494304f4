@@ -1,0 +1,161 @@
+---
+title: 'Managing users and roles in the Admin Panel'
+description: 'Create, edit, and deactivate user accounts, assign roles, and configure custom roles with module-level permissions in the Admin Panel.'
+keywords: ['usuarios', 'roles', 'administración', 'panel admin', 'gestión de usuarios']
+---
+
+The **Panel de Administración** is the central hub for controlling who can access the Sistema de Gestión de Bienes and what they can do. From here you create and deactivate user accounts, assign roles, and define or modify the roles themselves. Access is restricted: only users with the **ADMIN** role (nivel 1) have full control over all four tabs. Users with the **DIRECTOR** or **COORDINADOR** role can reach the panel but see only the tabs their own permissions allow.
+
+<Info>
+  The Admin Panel exposes four tabs: **Usuarios**, **Roles**, **Imágenes**, and **Importar BD**. This page covers the first two. See [Importing data](/admin/import-data) for the Imágenes and Importar BD tabs.
+</Info>
+
+---
+
+## Managing users
+
+### Viewing the user list
+
+Navigate to **Panel de Administración** and make sure the **Usuarios** tab is selected. The table shows every registered account with their name, email address, assigned roles, inventory access level, and current status (**ALTA** = active, **BAJA** = deactivated).
+
+Use the search bar to filter by name or email in real time. Use the **estado** dropdown to narrow the list to only active or only deactivated accounts. Click the refresh button to reload the list from the server without navigating away.
+
+### Creating a new user
+
+<Steps>
+  <Step title="Open the creation form">
+    Click **Nuevo usuario** in the top-right toolbar of the Usuarios tab. The modal opens with empty fields.
+  </Step>
+  <Step title="Fill in the required fields">
+    Enter the user's **Nombre** and **Apellidos** (both required), then their institutional **Email** address. The system validates the email format before saving.
+  </Step>
+  <Step title="Set a temporary password">
+    You must supply a password for new accounts. Either type one manually or click **Generar** to have the system create a cryptographically random temporary password that is automatically copied to your clipboard. The password must be at least 8 characters and include uppercase letters, lowercase letters, and numbers. A real-time strength indicator shows whether the password meets all requirements.
+  </Step>
+  <Step title="Assign initial roles (optional)">
+    Below the password field, active roles appear as toggle buttons. Click one or more roles to assign them at creation time. You can also leave this blank and assign roles later from the user row.
+  </Step>
+  <Step title="Save the account">
+    Click **Crear usuario**. The system calls `POST /usuarios` on the gateway and shows a success toast. The new account appears immediately in the list with estado **ALTA**.
+  </Step>
+</Steps>
+
+<Note>
+  Newly created users have the `requiereCambioPassword` flag set to `true`. On their first login they will be prompted to choose a new password before they can access any module. Share the temporary password through a secure channel and ask the user to change it immediately.
+</Note>
+
+### Editing a user's profile
+
+Click the **edit** icon (pencil) in the user row to open the edit form. You can update the user's **Nombre**, **Apellidos**, and **Email**. The password field is hidden when editing — administrators cannot view or overwrite an existing password from this form. Click **Guardar cambios** to save.
+
+<Info>
+  Role assignment is handled separately through the **Gestionar roles** button (tag icon) rather than the edit form. This keeps the two operations auditable and independent.
+</Info>
+
+### Activating and deactivating a user
+
+Click the status toggle button at the end of a user row — a red icon to deactivate (dar de baja) or a green icon to reactivate (dar de alta). A confirmation modal appears.
+
+You **must** supply a reason (motivo) before the system will change the status. Examples: `Término de contrato`, `Reincorporación`, `Licencia médica`. Click **Dar de baja** or **Reactivar** to confirm.
+
+<Warning>
+  Deactivating a user (estado **BAJA**) blocks their login immediately. Any active session they hold will expire on the next token refresh. Before deactivating, make sure no critical operations are in progress under their account. The action is reversible — you can reactivate the account at any time from the same toggle.
+</Warning>
+
+### Assigning and removing roles
+
+Click the **tag** icon in a user row to open the **Gestionar roles** panel. Every role in the system is listed. Rows highlighted in cyan already belong to the user; rows on a gray background do not.
+
+- To **add** a role, click the **+** button in its row.
+- To **remove** a role, click the **×** button in its row.
+
+Each change takes effect immediately via `PATCH /usuarios/:id/roles`. Inactive roles are shown but cannot be assigned — their button is disabled.
+
+<Note>
+  Only users with the **ADMIN** role can open the Gestionar roles panel. The tag icon is hidden for Directors and Coordinators.
+</Note>
+
+---
+
+## Managing roles
+
+### Viewing roles
+
+Switch to the **Roles** tab. Each role appears as a card showing its internal name, description, and active/inactive status. The total count of registered roles is displayed in the toolbar.
+
+### Predefined roles
+
+<Tabs>
+  <Tab title="ADMIN">
+    **Nivel 1** — highest privilege. Users with this role bypass all individual permission checks and have implicit full access to every module and every action (crear, leer, editar, eliminar). They are the only users who can manage roles and assign administrative-module permissions.
+  </Tab>
+  <Tab title="DIRECTOR">
+    **Nivel 2** — full access to all seven inventory modules (muebles, cómputo, balístico, inmuebles, vehículos, control, catálogo) including delete. Can read the usuarios and roles modules but cannot create or modify them.
+  </Tab>
+  <Tab title="COORDINADOR">
+    **Nivel 3** — can create, read, and edit records in all inventory modules but cannot delete. Has no access to user or role management.
+  </Tab>
+  <Tab title="AUXILIAR_ADMINISTRATIVO">
+    **Nivel 4** — read-only access to the modules explicitly assigned to them by an administrator. Cannot create, edit, or delete records.
+  </Tab>
+</Tabs>
+
+### Creating a custom role
+
+<Steps>
+  <Step title="Open the role form">
+    Click **Nuevo rol**. The **RoleModal** opens with blank fields.
+  </Step>
+  <Step title="Name the role">
+    Type the role name in uppercase (e.g., `SUPERVISOR_ALMACEN`). The field enforces uppercase automatically. Role names must be unique across the system.
+  </Step>
+  <Step title="Add a description">
+    Provide a short description so other administrators understand the role's purpose.
+  </Step>
+  <Step title="Set the hierarchy level">
+    Enter a **Nivel de jerarquía** between 1 and 10. Lower numbers represent higher privilege. Use level 1 only for administrative roles; levels 3–10 are appropriate for operational roles. This affects how the user's inventory access indicator is displayed in the Users table.
+  </Step>
+  <Step title="Assign module permissions">
+    The permission editor is divided into two categories:
+
+    **Módulos de Inventario** — dashboard, muebles, cómputo, balístico, inmuebles, vehículos, control, catálogo.
+
+    **Panel de Administración** — usuarios, roles, imágenes, importador.
+
+    Click a module card to enable read access for that module. Once enabled, four action buttons appear below the module name: **Ver**, **Crear**, **Editar**, **Eliminar**. Toggle each one independently to grant or revoke that specific action.
+
+    Assigning any permission to a module in the **Panel de Administración** category requires re-entering your administrator credentials for security confirmation.
+  </Step>
+  <Step title="Save the role">
+    Click **Crear**. The system calls `POST /roles` and the new role appears in the list immediately.
+  </Step>
+</Steps>
+
+<Tip>
+  Start with only the **Ver** (leer) action enabled for each module, then add write permissions incrementally. This keeps the principle of least privilege and makes auditing easier.
+</Tip>
+
+### Editing a role
+
+Click the **pencil** icon on a role card to open the edit form. You can update the description, nivel, and the full permission matrix. The role name is read-only after creation. Click **Guardar** when done.
+
+### Activating and deactivating a role
+
+Click the eye/eye-off icon on a role card to toggle its status. A confirmation modal warns that deactivating a role while users still hold it will prevent those users from using the permissions that came from that role.
+
+<Warning>
+  You cannot deactivate a role if there are active users assigned to it. Remove the role from all active users first, then deactivate it. Inactive roles are hidden from the role-assignment picker in the user creation form.
+</Warning>
+
+---
+
+## Quick reference
+
+<CardGroup cols={2}>
+  <Card title="Permission model" icon="shield" href="/admin/permissions">
+    Understand the module/action matrix and how roles translate into access rights.
+  </Card>
+  <Card title="Importing data" icon="database" href="/admin/import-data">
+    Bulk-load asset records and upload images via the Admin Panel.
+  </Card>
+</CardGroup>

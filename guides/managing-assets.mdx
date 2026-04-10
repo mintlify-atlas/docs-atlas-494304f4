@@ -1,0 +1,126 @@
+---
+title: 'Managing assets in the inventory system'
+description: 'Learn how to create, search, edit, and delete asset records across all inventory modules, including bulk export and print operations.'
+keywords: ['assets', 'inventory', 'muebles', 'bienes', 'create', 'edit', 'delete']
+---
+
+Every physical asset owned by the municipality must have a record in the Sistema de Gestión de Bienes before it can be assigned, labeled, or tracked. This guide walks you through the complete asset lifecycle — from registering a new item to removing it when it leaves service — across all inventory modules: Muebles, Cómputo, Inmuebles, Vehículos, Balístico, and Control.
+
+## Creating an asset
+
+The form to create a new asset lives inside its corresponding module. Open the module that matches the asset type (for example, **Muebles** for furniture and general equipment), then click **Nuevo Mueble** in the top-right corner.
+
+<Steps>
+  <Step title="Open the correct module">
+    In the left navigation, select the module that matches the asset type:
+
+    | Module | Asset types |
+    |---|---|
+    | Muebles | Furniture, general equipment, office fixtures |
+    | Cómputo | Computers, printers, peripherals |
+    | Inmuebles | Buildings, land, real property |
+    | Vehículos | Cars, trucks, motorcycles |
+    | Balístico | Firearms and tactical equipment |
+    | Control | General inventory items not covered above |
+
+    Placing an asset in the wrong module makes it invisible to searches in the correct one. Double-check before saving.
+  </Step>
+  <Step title="Click Nuevo Mueble (or the equivalent button for your module)">
+    The button appears in the top-right corner of the module list. A modal dialog opens with the asset form.
+  </Step>
+  <Step title="Fill in the required fields">
+    The following fields are **required** — the form will not submit without them:
+
+    - **No. de Resguardo** — The custody number that links this asset record to a resguardo. This value must be unique within the module.
+    - **Clave Armonizada** — The harmonized catalog key from the municipal asset catalog.
+    - **Nombre del Resguardante** — Full name of the person currently responsible for this asset.
+    - **Descripción Física del Bien** — A clear physical description (material, color, dimensions, or distinguishing features).
+    - **Condición Física del Bien** — Select **BUENO**, **REGULAR**, or **MALO**.
+  </Step>
+  <Step title="Fill in the optional fields">
+    Providing more data improves searchability and audit quality:
+
+    - **Marca** — Brand or manufacturer.
+    - **Modelo** — Model name or number.
+    - **Serie** — Serial number from the manufacturer's label.
+    - **Propietario** — Entity that owns the asset (useful when assets are on loan from another department).
+    - **Factura** — Invoice or procurement document number.
+    - **Costo** — Acquisition cost in Mexican pesos.
+    - **Fecha de Adquisición** — Date the asset was purchased or received.
+  </Step>
+  <Step title="Click Crear (or Actualizar when editing)">
+    The system sends the data to the API and reloads the list. A success toast appears at the top of the screen confirming the record was created.
+  </Step>
+</Steps>
+
+<Tip>
+**Inventory number conventions:** Keep No. de Resguardo values consistent with your municipality's official numbering scheme. A common pattern is a two-letter area prefix followed by a zero-padded sequential number — for example, `DG-0042` for the 42nd asset in Dirección General. Consistent formatting makes QR codes and barcode labels scannable in the correct order and prevents duplicates when importing from spreadsheets.
+</Tip>
+
+## Viewing and searching assets
+
+Each module displays a paginated table of all records. Up to **20 rows** appear per page; the full dataset is loaded into memory so searches run instantly without an additional server request.
+
+### Using the search bar
+
+The search bar at the top of the list filters across **all visible columns simultaneously** — resguardo number, inventory number, harmonized key, resguardante name, administrative unit, location, description, brand, model, serial number, invoice, acquisition date, acquisition value, physical condition, and observations. You do not need to select a field first.
+
+Type any part of a value and the list updates in real time. When an active search term is present, pagination is disabled and **all matching records are shown at once** — the result count banner tells you how many were found.
+
+Clear the search bar to restore pagination.
+
+### Filtering by API parameters
+
+The API also accepts server-side filters that you can apply by modifying the URL. In the Muebles module the supported filters are `unidad`, `condicion`, and `resguardante`. In Cómputo you can filter by `marca`. These are useful when integrating with external tools or exporting targeted datasets.
+
+### Navigating pages
+
+When no search term is active, the pagination control appears below the table. It shows the current range (e.g., "Showing 1 to 20 of 347 results") and lets you jump to any page by clicking its number. The **Previous** and **Next** buttons are disabled when you are on the first or last page respectively.
+
+## Editing an asset
+
+<Steps>
+  <Step title="Locate the asset">
+    Find the asset in the list using the search bar or by browsing pages.
+  </Step>
+  <Step title="Click the edit icon">
+    In the **Acciones** column at the right end of the row, click the blue pencil icon. The same form used for creation opens in a modal, pre-populated with the current values.
+
+    The edit button is only visible if your account has the `canEditMuebles` permission (or the equivalent for the module you are in).
+  </Step>
+  <Step title="Make your changes">
+    All fields shown in the creation form can be updated. There are no read-only fields in the edit modal.
+  </Step>
+  <Step title="Click Actualizar">
+    The system sends a PUT request to the API. A success toast confirms the update, and the table row refreshes with the new values.
+  </Step>
+</Steps>
+
+## Deleting an asset
+
+<Warning>
+Deleting an asset record is permanent and cannot be undone from the user interface. Before deleting, verify that the asset has no active resguardos — the system does not block deletion based on custody status, so orphaned resguardo records may be left behind. If the asset has active custody assignments, finalize or transfer the resguardo first (see [Asset assignment](/guides/asset-assignment)).
+</Warning>
+
+Only users with the `canDeleteMuebles` permission (Directors and above) see the red trash icon in the **Acciones** column. Click the icon to trigger an immediate deletion — there is no additional confirmation dialog in the current release, so act deliberately.
+
+After deletion, the record is removed from the list and all search results. Any associated labels generated before deletion will still scan but the QR/barcode data will point to a non-existent record.
+
+## Bulk operations
+
+You can select multiple assets at once using the checkboxes in the leftmost column. The header checkbox selects or deselects all rows on the current page.
+
+Once one or more assets are selected, two buttons appear in the header:
+
+<CardGroup cols={2}>
+  <Card title="Generate labels" icon="tag">
+    Opens the Label Generator dialog, where you configure label size, code type (QR or barcode), and which fields to display. The labels print on standard A4 paper. See [Printing labels](/guides/printing-labels) for full details.
+  </Card>
+  <Card title="Print inventory list" icon="printer">
+    Opens the Print Inventory dialog, where you configure columns, add resguardante information, a responsibility manifesto, signatures, and optionally an official letterhead image. The resulting document is formatted for landscape A4 and is suitable for formal physical verification audits.
+  </Card>
+</CardGroup>
+
+<Info>
+Selecting assets across multiple pages is supported — selections are preserved when you navigate between pages. The count in the label/print buttons reflects all assets selected across all pages, not just the current view.
+</Info>

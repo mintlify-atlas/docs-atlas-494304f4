@@ -1,0 +1,118 @@
+---
+title: 'Generating and printing physical asset labels'
+description: 'Generate QR codes and barcodes for asset labels, choose size and fields to include, and print for physical tagging during inventory audits.'
+keywords: ['labels', 'etiquetas', 'QR code', 'barcode', 'print', 'inventory', 'tagging']
+---
+
+Physical labels bridge the digital inventory system and the real world. Every asset in the Sistema de Gestión de Bienes can have a printed label attached to it that contains a machine-readable code and key identifying information. When you scan that code with a mobile device or barcode scanner, you immediately retrieve the asset's full record. This makes periodic physical audits, lost-asset identification, and new-asset onboarding dramatically faster than manual lookups.
+
+## What labels contain
+
+A label can include two types of machine-readable codes:
+
+- **QR code** — A square matrix code that encodes the asset's internal ID, module name, and up to three selected fields in JSON format. QR codes are readable by any smartphone camera or general-purpose scanner and hold more data than a barcode. Use QR codes when you need to encode rich context (e.g., resguardante name, location, and condition alongside the ID).
+
+- **Barcode (CODE128)** — A one-dimensional barcode that encodes the last 8 characters of the asset's internal ID. Use barcodes when your facility uses a dedicated barcode scanner or when labels will be printed very small (12×4 cm) and a QR code would be too dense to scan reliably.
+
+In addition to the machine-readable code, each label can display:
+
+- The municipal logo ("PM / Presidencia Municipal / Atotonilco de Tula")
+- Up to all available data fields in a two-column grid: No. Resguardo, No. Inventario, Clave Armonizada, Resguardante, Unidad Administrativa, Ubicación, Descripción, Marca, Modelo, No. Serie, Factura, Fecha Adquisición, Valor Adquisición, and Condición
+- A short record ID and generation date at the bottom
+
+## Generating labels
+
+<Steps>
+  <Step title="Select the assets to label">
+    In any inventory module (Muebles, Cómputo, Inmuebles, etc.), use the checkbox column on the left of each row to select one or more assets. To select all assets on the current page, check the header checkbox.
+
+    You can select assets across multiple pages — your selection is preserved when you navigate between pages.
+  </Step>
+  <Step title="Click Generar Etiquetas">
+    Once at least one asset is selected, the **Generar N Etiqueta(s)** button appears in the top-right header (it shows the count of selected items). Click it to open the Label Generator dialog.
+  </Step>
+  <Step title="Choose a label size">
+    Three sizes are available in the left configuration panel:
+
+    | Size | Dimensions | Best for |
+    |---|---|---|
+    | Pequeña | 12 × 4 cm | High-density labeling, small items |
+    | Mediana (recommended) | 15 × 7 cm | Most use cases |
+    | Grande | 15 × 10 cm | Items where more text fields are needed |
+
+    Click your preferred size — a checkmark indicates the active selection.
+  </Step>
+  <Step title="Choose a code type">
+    Select **Código QR**, **Código de Barras**, or **Sin código** from the code type section. The live preview on the right side of the dialog updates immediately.
+  </Step>
+  <Step title="Configure display options">
+    - **Mostrar logo municipal** — Check this box to include the "PM / Presidencia Municipal" logo in the top-left corner of each label. Uncheck it for a cleaner layout on very small labels.
+    - **Campos a Mostrar** — Check or uncheck individual fields to control what text appears on the label. The first five fields are selected by default. The two-column grid layout fits up to about 10 fields on a medium label without overflow.
+  </Step>
+  <Step title="Review the live preview">
+    The right panel renders all selected assets exactly as they will print. Scroll down to see all labels if you have selected many assets. Verify that key fields like No. Resguardo and Descripción are visible and legible at the chosen size.
+  </Step>
+  <Step title="Click Imprimir Etiquetas">
+    Click the **Imprimir Etiquetas** button in the top-right of the preview panel. Your browser's print dialog opens with the page size pre-set to A4 with 1 cm margins. Labels are arranged in a wrap grid with 0.5 cm gaps. Select your printer and confirm.
+  </Step>
+</Steps>
+
+<Tip>
+For production labeling of large asset volumes, use **Brady BMP21-PLUS** or equivalent label printers with 1.5-inch (38 mm) wide label stock for the Pequeña size, or 3-inch (76 mm) stock for Mediana and Grande. If printing on plain A4 paper, use adhesive label sheets (e.g., Avery L7163 or equivalent) — cut the printed sheet and apply labels with a rubber label applicator for a professional finish.
+</Tip>
+
+## Printing an inventory list
+
+The inventory print dialog produces a formal, multi-page A4 landscape document suitable for official physical verification audits, resguardo handovers, and departmental records. It is different from the label generator — instead of individual cut-and-apply labels, it produces a table document with header information, signatures, and a responsibility manifesto.
+
+<Steps>
+  <Step title="Select the assets to include">
+    Check the assets you want in the printed report, just as you would for label generation.
+  </Step>
+  <Step title="Click Imprimir N Seleccionado(s)">
+    The **Imprimir N Seleccionado(s)** button appears in the header alongside the label button when items are selected. Click it to open the Print Inventory dialog.
+  </Step>
+  <Step title="Select columns">
+    The left panel shows all available columns with checkboxes. All are selected by default. Deselect any columns you do not need in the printed report to reduce table width and improve readability. Click **Seleccionar todas** or **Deseleccionar todas** to toggle them all at once.
+  </Step>
+  <Step title="Fill in resguardante information">
+    Enter the **Nombre del resguardante**, **Puesto**, **Área**, and **Fecha de resguardo**. The resguardante name is pre-filled automatically from the first row's data if the column is present. These fields appear in a two-column header block on the first page of the document.
+  </Step>
+  <Step title="Configure optional sections">
+    - **Información de factura** — Toggle this on to add invoice number and date fields to the document header.
+    - **Imagen del bien** — Toggle this on to fetch each asset's first stored photo from the server and embed it in the table. Loading images may take several seconds if you have many assets selected.
+    - **Manifiesto de responsabilidad** — Edit the default manifesto text if your department uses a different standard clause.
+  </Step>
+  <Step title="Configure signatures">
+    Three signature lines are pre-configured: **ELABORÓ**, **REVISÓ**, and **AUTORIZÓ**. Enter the name and job title for each signer. Click **Agregar firma** to add additional signature lines (up to five are displayed in a single row); click the trash icon to remove any signature you do not need.
+  </Step>
+  <Step title="Upload an official letterhead (optional)">
+    Upload a scanned or digital image of your municipal letterhead in the **Cargar membretada** section. The image is placed as a full-page background behind the print content. Upload the official coat of arms separately in the **Cargar escudo** section — it appears in the top-right header of each page.
+  </Step>
+  <Step title="Click Imprimir">
+    The system opens a new browser window containing the formatted document and calls `window.print()` automatically. Select your printer, confirm landscape orientation, and print. The window closes after printing.
+
+    If no print window appears, your browser may be blocking pop-ups — see [Troubleshooting](/guides/troubleshooting) for instructions on how to allow them.
+  </Step>
+</Steps>
+
+<Info>
+The printed document paginates at **10 records per page** when no image column is included, or **5 records per page** when asset images are embedded. Each page repeats the header, table headers, manifesto (if any), and signature lines. Page numbers appear in the footer.
+</Info>
+
+## Use cases
+
+<CardGroup cols={2}>
+  <Card title="New asset onboarding" icon="box">
+    Generate a label immediately after creating the asset record. Attach the label before the asset leaves the receiving area to ensure it is trackable from day one.
+  </Card>
+  <Card title="Periodic physical audits" icon="clipboard-check">
+    Print an inventory list for each department, hand it to the auditor, and use a scanner to verify each physical item against the printed record. Discrepancies are flagged on the spot.
+  </Card>
+  <Card title="Replacement labels" icon="refresh-cw">
+    If a label is worn, torn, or lost, select the asset in the module and regenerate the label. The new label encodes the same ID as the original.
+  </Card>
+  <Card title="Lost asset identification" icon="search">
+    If an untagged item is found, scan any nearby labeled assets to identify the area, then search the inventory module by location to narrow down which record matches.
+  </Card>
+</CardGroup>

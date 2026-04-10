@@ -1,0 +1,147 @@
+---
+title: 'Bulk importing asset data and managing images'
+description: 'Use the Importar BD tab to bulk-load asset records from a spreadsheet, and the Imágenes tab to upload photos referenced by asset records.'
+keywords: ['importar', 'Excel', 'xlsx', 'importación masiva', 'imágenes', 'base de datos', 'bienes']
+---
+
+The **Panel de Administración** provides two tools for loading data in bulk: the **Importar BD** tab for spreadsheet-based asset imports, and the **Imágenes** tab for uploading photographs that are then referenced by individual asset records. Both tools are restricted to users who hold the **ADMIN** role; the tabs are hidden from other roles unless explicit permissions for `importador` or `imagenes` have been granted through a custom role.
+
+<Warning>
+  Bulk imports insert new records directly into the production database. Always create a full data backup before running an import. If any rows fail, only those rows are skipped — successfully inserted rows are **not** rolled back.
+</Warning>
+
+---
+
+## Importing asset data via spreadsheet
+
+### Accessing the import tool
+
+Navigate to **Panel de Administración** and click the **Importar BD** tab. If the tab is not visible, your account does not have the `importador` → `leer` permission. Contact your system administrator.
+
+### Supported file formats
+
+The importer accepts the following formats:
+
+| Format | Extension | Notes |
+|--------|-----------|-------|
+| Excel 2007+ | `.xlsx` | Recommended |
+| Excel 97–2003 | `.xls` | Supported |
+| OpenDocument Spreadsheet | `.ods` | Supported |
+
+Files of any other type (CSV, PDF, etc.) are rejected before upload.
+
+### Preparing the data file
+
+The spreadsheet must follow the column structure defined in the system template. Each inventory module corresponds to a **named sheet** (or a recognizable sheet prefix) in the workbook:
+
+- `catalogo` — shared asset catalogue entries
+- `muebles` — movable property
+- `computo` — computing equipment
+- `balistico` — ballistic / weaponry assets
+- `inmuebles` — real estate
+- `vehicular` — vehicles
+- `control` — control and tracking records
+
+The import endpoint (`/importador/auto`) detects which sheets are present and processes each one automatically. Sheets that are absent or empty are silently skipped. You do not need to include every sheet in a single file.
+
+<Tip>
+  Request the official import template from your system administrator. Using an unofficial template may result in columns being mapped to the wrong fields or rows being rejected entirely.
+</Tip>
+
+### Running the import
+
+<Steps>
+  <Step title="Select your file">
+    On the **Importar BD** tab, click **Seleccionar archivo**. A file picker opens. Choose your `.xlsx`, `.xls`, or `.ods` file. After selection, the system displays the filename and file size for confirmation.
+  </Step>
+  <Step title="Review the file details">
+    Verify the filename and size shown on screen match the file you intended to upload. If you selected the wrong file, click **Cancelar** to reset the form and start over.
+  </Step>
+  <Step title="Start the import">
+    Click **Iniciar importación**. The button changes to show a loading spinner and the label **Importando…**. Do not close the browser tab while the import is running.
+
+    Large files can take several minutes to process. The request has a timeout of 10 minutes. If the timeout is reached, the system shows a warning that the import may still be processing on the server — check the affected modules afterwards to confirm.
+  </Step>
+  <Step title="Review the results">
+    On success, a results panel appears showing the number of records inserted for each module:
+
+    - **Catálogo** — n records inserted
+    - **Balístico** — n records inserted
+    - **Inmuebles** — n records inserted
+    - **Muebles** — n records inserted
+    - **Cómputo** — n records inserted
+    - **Vehicular** — n records inserted
+    - **Control** — n records inserted
+
+    Only modules that received at least one new record appear in the results grid. If a module is absent from the results, either its sheet was not present in the file or all rows were already present in the database.
+  </Step>
+  <Step title="Verify records in each module">
+    Navigate to each affected module (e.g., **Muebles**, **Cómputo**) and confirm the new records are visible. Use the module's search and filter tools to locate specific records if needed.
+  </Step>
+</Steps>
+
+### What happens to existing records
+
+The import endpoint performs **insert-only** operations. If a row in the spreadsheet matches an existing record (based on the module's unique identifier), that row is skipped and the existing record is left unchanged. The importer does not update or overwrite existing data.
+
+### Error handling
+
+If the import fails entirely, an error panel appears with a descriptive message. Common causes:
+
+| Error | Likely cause |
+|-------|-------------|
+| `Error 4xx` | The file format is invalid or a required column is missing |
+| `Error 5xx` | The server encountered an unexpected database error |
+| `AbortError` / timeout | The file is very large; the import may still be running server-side |
+| `Failed to fetch` | Network connectivity issue or the import service is offline |
+
+Click **Intentar nuevamente** to reset the form. If the error persists, check the file structure against the official template and contact your system administrator if the server reports a 5xx error.
+
+<Note>
+  When a timeout occurs, do not immediately re-upload the same file. Wait a few minutes and check the affected modules first. Re-importing the same file after a partial success may duplicate records if the first import completed server-side after the client timed out.
+</Note>
+
+### Performing another import
+
+After a successful import, click **Realizar otra importación** to reset the form and import a second file without reloading the page.
+
+---
+
+## Managing asset images
+
+### Accessing the image manager
+
+Click the **Imágenes** tab in the **Panel de Administración**. Users without the `imagenes` → `crear` permission see an "Acceso restringido" message instead of the upload interface.
+
+### Uploading images
+
+The **Imágenes** tab contains the `ImageUploader` component. Use it to upload photographs and other visual files for asset records. Images are stored on the server and assigned a URL that you then reference inside individual asset records in the inventory modules.
+
+<Steps>
+  <Step title="Open the image uploader">
+    Click the **Imágenes** tab. The uploader interface loads automatically.
+  </Step>
+  <Step title="Select images to upload">
+    Use the uploader's file picker or drag-and-drop area to select one or more image files. Common formats (JPEG, PNG, WebP) are supported.
+  </Step>
+  <Step title="Upload and copy the URL">
+    After upload completes, the server returns the permanent URL for each image. Copy the URL and paste it into the corresponding field in the asset record (e.g., the image field in a **Muebles** or **Cómputo** entry).
+  </Step>
+</Steps>
+
+<Tip>
+  Name your image files descriptively before uploading (e.g., `escritorio-001.jpg` rather than `IMG_4892.jpg`). This makes it easier to identify assets when browsing the image storage and helps other administrators understand what each image shows.
+</Tip>
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Users and roles" icon="users" href="/admin/users-roles">
+    Manage who can access the Admin Panel and what they can do.
+  </Card>
+  <Card title="Permission model" icon="shield" href="/admin/permissions">
+    Understand which roles grant access to the importador and imagenes modules.
+  </Card>
+</CardGroup>

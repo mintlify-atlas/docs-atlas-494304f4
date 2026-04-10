@@ -1,0 +1,433 @@
+---
+title: 'Inmuebles API — Real Estate Asset Endpoints'
+description: 'CRUD endpoints for municipal real estate — land, buildings, and facilities. Filter by intended use or acquisition form with paginated results.'
+keywords: ['inmuebles', 'bienes raices', 'real estate', 'patrimonio', 'inventario']
+---
+
+The Inmuebles module manages the municipal real estate portfolio — land parcels, buildings, offices, and government facilities. Records capture legal status, the responsible custodian of property documents, acquisition form, and current use or purpose of each property.
+
+<Info>
+  All endpoints require a valid Bearer token. Include `Authorization: Bearer <token>` in every request header.
+</Info>
+
+---
+
+## List inmuebles
+
+```
+GET /bienes/inmuebles
+```
+
+Returns a paginated list of real estate records. Filter by intended use or acquisition form.
+
+### Query parameters
+
+<ParamField query="uso" type="string">
+  Filter by use or destination (`Uso o destino`). Partial text match.
+</ParamField>
+
+<ParamField query="forma" type="string">
+  Filter by acquisition form (`Forma de adquisición`). Partial text match.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number. Defaults to `1`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Records per page. Recommended maximum: `200`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/inmuebles?uso=ADMINISTRATIVO&page=1&limit=20" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registros obtenidos correctamente",
+      "data": [
+        {
+          "_id": "64c3d4e5f6a7b8c9d0e1f2a3",
+          "Número de inventario": "INM-0021",
+          "Clave Armonizada": "1231-01-00-00",
+          "Descripción del bien inmueble": "EDIFICIO ADMINISTRATIVO PRINCIPAL, 3 NIVELES, ESTRUCTURA DE CONCRETO",
+          "Número del documento que ampara la propiedad del bien": "ESCRITURA-2005-0042",
+          "Documento que ampara la propiedad del bien": "ESCRITURA PÚBLICA",
+          "Responsable de la guardia y custodia del documento que ampara la propiedad": "LIC. ROBERTO SÁNCHEZ MORA",
+          "Situación legal del bien inmueble": "EN REGLA",
+          "Ubicación": "AV. PRINCIPAL NO. 100, CENTRO",
+          "Uso o destino": "USO ADMINISTRATIVO",
+          "Forma de adquisición": "COMPRAVENTA",
+          "Fecha de adquisición /movimiento": 2005,
+          "Valor de adquisición /movimiento": 2500000.00,
+          "Observaciones": ""
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get inmueble statistics
+
+```
+GET /bienes/inmuebles/stats
+```
+
+Returns aggregate counts and valuations for the real estate portfolio.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/inmuebles/stats" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total": 48,
+        "por_situacion_legal": {
+          "EN REGLA": 38,
+          "EN TRAMITE": 7,
+          "PENDIENTE": 3
+        },
+        "valor_total": 145000000.00
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single inmueble
+
+```
+GET /bienes/inmuebles/:id
+```
+
+Returns the full record for one real estate asset.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the inmueble record.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/inmuebles/64c3d4e5f6a7b8c9d0e1f2a3" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64c3d4e5f6a7b8c9d0e1f2a3",
+        "Número de inventario": "INM-0021",
+        "Clave Armonizada": "1231-01-00-00",
+        "Descripción del bien inmueble": "EDIFICIO ADMINISTRATIVO PRINCIPAL, 3 NIVELES, ESTRUCTURA DE CONCRETO",
+        "Número del documento que ampara la propiedad del bien": "ESCRITURA-2005-0042",
+        "Documento que ampara la propiedad del bien": "ESCRITURA PÚBLICA",
+        "Responsable de la guardia y custodia del documento que ampara la propiedad": "LIC. ROBERTO SÁNCHEZ MORA",
+        "Situación legal del bien inmueble": "EN REGLA",
+        "Ubicación": "AV. PRINCIPAL NO. 100, CENTRO",
+        "Uso o destino": "USO ADMINISTRATIVO",
+        "Forma de adquisición": "COMPRAVENTA",
+        "Fecha de adquisición /movimiento": 2005,
+        "Valor de adquisición /movimiento": 2500000.00,
+        "Observaciones": ""
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create an inmueble
+
+```
+POST /bienes/inmuebles
+```
+
+Creates a new real estate asset record.
+
+### Request body
+
+<ParamField body="Número de inventario" type="string" required>
+  Official inventory identifier (e.g., `INM-0049`).
+</ParamField>
+
+<ParamField body="Clave Armonizada" type="string" required>
+  Harmonized classification key.
+</ParamField>
+
+<ParamField body="Descripción del bien inmueble" type="string" required>
+  Full physical description of the real estate asset.
+</ParamField>
+
+<ParamField body="Número del documento que ampara la propiedad del bien" type="string" required>
+  Document number that certifies ownership (e.g., deed number).
+</ParamField>
+
+<ParamField body="Documento que ampara la propiedad del bien" type="string" required>
+  Type of ownership document (e.g., `ESCRITURA PÚBLICA`, `CERTIFICADO`).
+</ParamField>
+
+<ParamField body="Responsable de la guardia y custodia del documento que ampara la propiedad" type="string" required>
+  Full name and title of the person responsible for safeguarding the ownership document.
+</ParamField>
+
+<ParamField body="Situación legal del bien inmueble" type="string" required>
+  Legal status of the property. One of: `EN REGLA`, `EN TRAMITE`, `PENDIENTE`.
+</ParamField>
+
+<ParamField body="Ubicación" type="string" required>
+  Full address or location description.
+</ParamField>
+
+<ParamField body="Uso o destino" type="string" required>
+  Intended use or purpose of the property.
+</ParamField>
+
+<ParamField body="Forma de adquisición" type="string" required>
+  How the property was acquired (e.g., `COMPRAVENTA`, `DONACIÓN`, `EXPROPIACIÓN`).
+</ParamField>
+
+<ParamField body="Fecha de adquisición /movimiento" type="number" required>
+  Acquisition year (four-digit integer, e.g., `2005`).
+</ParamField>
+
+<ParamField body="Valor de adquisición /movimiento" type="number" required>
+  Acquisition or movement value in MXN.
+</ParamField>
+
+<ParamField body="Observaciones" type="string">
+  Optional notes or remarks.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/inmuebles" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "Número de inventario": "INM-0049",
+        "Clave Armonizada": "1231-02-00-00",
+        "Descripción del bien inmueble": "PARQUE MUNICIPAL CON ÁREA VERDE Y KIOSCO",
+        "Número del documento que ampara la propiedad del bien": "CERT-2018-0088",
+        "Documento que ampara la propiedad del bien": "CERTIFICADO DE PROPIEDAD",
+        "Responsable de la guardia y custodia del documento que ampara la propiedad": "ING. PEDRO ALVARADO FLORES",
+        "Situación legal del bien inmueble": "EN REGLA",
+        "Ubicación": "CALLE JARDÍN S/N, COL. CENTRO",
+        "Uso o destino": "ÁREA RECREATIVA",
+        "Forma de adquisición": "DONACIÓN",
+        "Fecha de adquisición /movimiento": 2018,
+        "Valor de adquisición /movimiento": 850000.00,
+        "Observaciones": "Donación realizada por particular"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Inmueble creado exitosamente",
+      "data": {
+        "_id": "64e1f2a3b4c5d6e7f8a9b0c1",
+        "Número de inventario": "INM-0049",
+        "Situación legal del bien inmueble": "EN REGLA",
+        "Valor de adquisición /movimiento": 850000.00
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update an inmueble
+
+```
+PUT /bienes/inmuebles/:id
+```
+
+Replaces all fields on an existing real estate record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the inmueble to update.
+</ParamField>
+
+The request body accepts the same fields as `POST /bienes/inmuebles`.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/inmuebles/64e1f2a3b4c5d6e7f8a9b0c1" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "Número de inventario": "INM-0049",
+        "Clave Armonizada": "1231-02-00-00",
+        "Descripción del bien inmueble": "PARQUE MUNICIPAL CON ÁREA VERDE, KIOSCO Y CANCHA DEPORTIVA",
+        "Número del documento que ampara la propiedad del bien": "CERT-2018-0088",
+        "Documento que ampara la propiedad del bien": "CERTIFICADO DE PROPIEDAD",
+        "Responsable de la guardia y custodia del documento que ampara la propiedad": "ING. PEDRO ALVARADO FLORES",
+        "Situación legal del bien inmueble": "EN REGLA",
+        "Ubicación": "CALLE JARDÍN S/N, COL. CENTRO",
+        "Uso o destino": "ÁREA RECREATIVA Y DEPORTIVA",
+        "Forma de adquisición": "DONACIÓN",
+        "Fecha de adquisición /movimiento": 2018,
+        "Valor de adquisición /movimiento": 1200000.00,
+        "Observaciones": "Valor actualizado por avalúo 2024"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Inmueble actualizado exitosamente",
+      "data": {
+        "_id": "64e1f2a3b4c5d6e7f8a9b0c1",
+        "Valor de adquisición /movimiento": 1200000.00,
+        "Observaciones": "Valor actualizado por avalúo 2024"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete an inmueble
+
+```
+DELETE /bienes/inmuebles/:id
+```
+
+Permanently removes a real estate record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the inmueble to delete.
+</ParamField>
+
+<Warning>
+  Deletion is permanent. Verify the record before proceeding, as real estate assets carry significant legal implications.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/inmuebles/64e1f2a3b4c5d6e7f8a9b0c1" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Inmueble eliminado exitosamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the operation.
+
+  <Expandable title="Inmueble fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="Número de inventario" type="string">
+      Inventory identifier.
+    </ResponseField>
+    <ResponseField name="Clave Armonizada" type="string">
+      Harmonized classification key.
+    </ResponseField>
+    <ResponseField name="Descripción del bien inmueble" type="string">
+      Physical description of the property.
+    </ResponseField>
+    <ResponseField name="Número del documento que ampara la propiedad del bien" type="string">
+      Ownership document number.
+    </ResponseField>
+    <ResponseField name="Documento que ampara la propiedad del bien" type="string">
+      Type of ownership document.
+    </ResponseField>
+    <ResponseField name="Responsable de la guardia y custodia del documento que ampara la propiedad" type="string">
+      Document custodian.
+    </ResponseField>
+    <ResponseField name="Situación legal del bien inmueble" type="string">
+      Legal status: `EN REGLA`, `EN TRAMITE`, or `PENDIENTE`.
+    </ResponseField>
+    <ResponseField name="Ubicación" type="string">
+      Full address or location.
+    </ResponseField>
+    <ResponseField name="Uso o destino" type="string">
+      Intended use or purpose.
+    </ResponseField>
+    <ResponseField name="Forma de adquisición" type="string">
+      Acquisition method.
+    </ResponseField>
+    <ResponseField name="Fecha de adquisición /movimiento" type="number">
+      Acquisition year.
+    </ResponseField>
+    <ResponseField name="Valor de adquisición /movimiento" type="number">
+      Acquisition or movement value in MXN.
+    </ResponseField>
+    <ResponseField name="Observaciones" type="string">
+      Optional notes.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

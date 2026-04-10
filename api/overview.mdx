@@ -1,0 +1,194 @@
+---
+title: 'API overview — Sistema de Gestión de Bienes'
+description: 'Base URL, authentication, JSON response envelope, error codes, pagination, and a map of all resource modules in the patrimony REST gateway.'
+keywords: ['api', 'rest', 'patrimonio', 'bienes', 'overview', 'gateway']
+---
+
+The Sistema de Gestión de Bienes exposes a single REST gateway that covers every resource type the platform manages — from furniture and computing equipment to real estate, vehicles, and ballistic inventory. All communication goes through one base URL, uses JSON for both request bodies and responses, and requires a Bearer token obtained by authenticating with the `/auth/login` endpoint.
+
+## Base URL
+
+Every request is made to:
+
+```
+https://patrimonio-gateway.onrender.com
+```
+
+There are no version prefixes in the current API. Resource paths start directly after the base URL (for example, `/bienes/muebles` or `/api/areas`).
+
+## Authentication
+
+All endpoints require an `Authorization` header with a Bearer token. You obtain the token by calling `POST /auth/login`. See the [Authentication](/api/authentication) page for the full login, refresh, and logout flow.
+
+```http
+Authorization: Bearer <your-access-token>
+```
+
+<Info>
+The access token is short-lived. When it expires the API returns HTTP 401 with `{ "codigo": "TOKEN_EXPIRADO" }`. Call `POST /auth/refresh` with your refresh token to get a new access token without asking the user to log in again.
+</Info>
+
+## Request format
+
+Send all request bodies as JSON and include the `Content-Type` header:
+
+```http
+Content-Type: application/json
+```
+
+Query parameters are used for filtering and pagination on list endpoints (see [Pagination and filtering](#pagination-and-filtering)).
+
+## Response envelope
+
+Every response from the API uses the same top-level envelope:
+
+```json
+{
+  "success": true,
+  "message": "Operación exitosa",
+  "data": { ... }
+}
+```
+
+<ResponseField name="success" type="boolean" required>
+  `true` when the request was processed without errors, `false` otherwise.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Human-readable description of the outcome, in Spanish.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the request. Present on successful responses; absent or `null` on errors.
+</ResponseField>
+
+<ResponseField name="error" type="string">
+  Additional error detail. Only present when `success` is `false`.
+</ResponseField>
+
+## Error codes
+
+### HTTP status errors
+
+| Status | Meaning |
+|--------|---------|
+| `400` | Bad request — malformed JSON or missing required field |
+| `401` | Unauthorized — missing or invalid token |
+| `404` | Not found — the resource ID does not exist |
+| `500` | Internal server error |
+
+### Token expiration
+
+When your access token expires the server returns HTTP 401 with a `codigo` field in the body:
+
+```json
+{
+  "codigo": "TOKEN_EXPIRADO",
+  "message": "El token de acceso ha expirado"
+}
+```
+
+Your client must detect this, call `POST /auth/refresh`, and retry the original request with the new token. See [Handling token expiration](/api/authentication#handling-token-expiration) for implementation guidance.
+
+## Pagination and filtering
+
+List endpoints accept `page` and `limit` as query parameters:
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `page` | number | 1-based page number |
+| `limit` | number | Records per page |
+
+Additional filter parameters are specific to each resource (for example, `condicion`, `unidad`, `marca`). Refer to each module's reference page for the full list.
+
+```bash
+# Fetch page 2 of muebles, 20 records per page, filtered by condition
+curl -X GET "https://patrimonio-gateway.onrender.com/bienes/muebles?page=2&limit=20&condicion=BUENO" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+## Authenticated request examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://patrimonio-gateway.onrender.com/bienes/stats" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json"
+```
+
+```typescript TypeScript
+const BASE_URL = 'https://patrimonio-gateway.onrender.com';
+
+async function authenticatedRequest<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ success: boolean; message: string; data?: T }> {
+  const accessToken = sessionStorage.getItem('access_token');
+
+  const response = await fetch(`${BASE_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+      ...options.headers,
+    },
+  });
+
+  if (!response.ok && response.status === 401) {
+    const errorData = await response.json();
+    if (errorData.codigo === 'TOKEN_EXPIRADO') {
+      // Refresh the token, then retry — see Authentication page
+    }
+  }
+
+  return response.json();
+}
+
+// Usage
+const stats = await authenticatedRequest('/bienes/stats');
+console.log(stats.data);
+```
+
+</CodeGroup>
+
+## API modules
+
+The gateway organizes resources into the following modules. Each module exposes CRUD endpoints plus a `/stats` summary endpoint.
+
+<CardGroup cols={2}>
+  <Card title="Catálogo" icon="list" href="/api/catalogo">
+    Master catalogue entries for asset classification. Manage the reference taxonomy that other asset types depend on.
+  </Card>
+  <Card title="Muebles" icon="couch" href="/api/muebles">
+    Movable assets such as furniture and equipment. Supports filtering by `unidad`, `condicion`, and `resguardante`.
+  </Card>
+  <Card title="Cómputo" icon="computer" href="/api/computo">
+    Computing and IT equipment. Filter by `marca`, `unidad`, and `condicion`.
+  </Card>
+  <Card title="Inmuebles" icon="building" href="/api/inmuebles">
+    Real estate and fixed properties. Filter by `uso` (intended use) and `forma` (acquisition form).
+  </Card>
+  <Card title="Vehículos" icon="car" href="/api/vehiculos">
+    Fleet vehicles. Supports filtering by `marca`, `estado`, `area`, and free-text search.
+  </Card>
+  <Card title="Balístico" icon="shield" href="/api/balistico">
+    Ballistic and weapons inventory. Filter by `resguardante` (custodian).
+  </Card>
+  <Card title="Control" icon="clipboard-check" href="/api/control">
+    Control assets. Filter by `unidad` and `condicion`.
+  </Card>
+  <Card title="Áreas" icon="sitemap" href="/api/areas">
+    Organizational areas (departments/units). Linked to persons and assets for assignment tracking.
+  </Card>
+  <Card title="Personas" icon="users" href="/api/personas">
+    Personnel records. Filter by area or search by name. Required for resguardo assignments.
+  </Card>
+  <Card title="Resguardos" icon="file-signature" href="/api/resguardos">
+    Custody assignments linking a person to a specific asset. Supports transfer, finalization, and history.
+  </Card>
+</CardGroup>
+
+<Note>
+The `Catálogos` and `Bienes` modules use the `/api/` path prefix (for example, `/api/bienes`, `/api/areas`). The asset-type modules (Muebles, Cómputo, Inmuebles, Vehículos, Balístico, Control) are served under `/bienes/` (for example, `/bienes/muebles`, `/bienes/computo`).
+</Note>

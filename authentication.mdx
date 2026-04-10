@@ -1,0 +1,176 @@
+---
+title: 'Authentication, roles, and session management'
+description: 'How to log in, what your role lets you do, how sessions stay active, and what to do when you get logged out unexpectedly.'
+keywords: ['authentication', 'login', 'roles', 'session', 'password', 'RBAC', 'permisos']
+---
+
+Access to the Sistema de Gestión de Bienes is restricted to authorised municipal staff. Your administrator creates your account, assigns your role, and gives you a temporary password. This page explains how to log in, what each role can do, what happens to your session over time, and how to manage your password.
+
+## Logging in
+
+Open the application URL in your browser and enter your institutional email address and password in the **Iniciar sesión** form.
+
+<Steps>
+  <Step title="Enter your email and password">
+    Use the email address your administrator registered for you (typically in the format `nombre@atotonilco.gob.mx`). Type your password and click **Acceder al sistema**.
+  </Step>
+  <Step title="Wait for the services to start (first visit of the day)">
+    The backend may be asleep after inactivity. The login page shows a service status panel — wait until Gateway, Autenticación, and Bienes show **Listo** before clicking the button. This takes 15–30 seconds on a cold start and does not happen again until the services sleep after another period of inactivity.
+  </Step>
+  <Step title="Complete first-time setup if prompted">
+    New accounts must accept the privacy notice and change their temporary password before they can use the system. See [First-time login](#first-time-login) below.
+  </Step>
+</Steps>
+
+### Login error messages
+
+| Message | What it means |
+|---|---|
+| Usuario no encontrado | The email address is not registered in the system. |
+| Contraseña incorrecta | The password you entered does not match. |
+| Cuenta inactiva | Your account has been deactivated. Contact your administrator. |
+| Servicio no disponible | The backend did not respond. Try again in a few seconds. |
+
+## First-time login
+
+Every account created by an administrator goes through two mandatory setup steps on the very first login. The system blocks all navigation until both steps are complete.
+
+### Step 1 — Accept the privacy notice
+
+A full-screen modal appears immediately after your credentials are verified. Read the **Aviso de Privacidad** in full and click the acceptance button to continue.
+
+<Warning>
+Clicking **Rechazar** on the privacy notice immediately logs you out. You must accept to use the platform. Acceptance is recorded on your account with a date and time stamp and this modal will never appear again.
+</Warning>
+
+### Step 2 — Change your temporary password
+
+Once you accept the privacy notice, the **Cambio de Contraseña** modal appears. Enter your temporary password in the **Contraseña actual** field, choose a new password, confirm it, and click **Guardar**.
+
+<Note>
+This forced password change is a security requirement. Your administrator cannot see or recover your new password after you set it. Store it securely.
+</Note>
+
+After both steps, you land on the main dashboard and can use the system normally.
+
+## Role system
+
+Every account is assigned one or more roles. Your role determines which modules you can access and what actions you can perform in each one. Permissions are enforced on the server — the interface simply hides or disables controls you are not allowed to use.
+
+### Role capabilities
+
+<Tabs>
+  <Tab title="ADMIN">
+    Full unrestricted access across the entire platform.
+
+    - View, create, edit, and delete records in **all** inventory modules
+    - Access the administration panel to manage users and roles
+    - View all dashboards and statistics
+    - Generate labels and run bulk imports
+
+    The ADMIN role is identified by `nivel: 1` in the system and is typically held by the system administrator only.
+  </Tab>
+  <Tab title="DIRECTOR">
+    Full CRUD access to inventory data, including deletion.
+
+    - View, create, edit, and **delete** records in all inventory modules
+    - Access the administration panel (view only for user management)
+    - View all dashboards and statistics
+
+    DIRECTOR is the highest role assigned to operational staff. Use it for department heads who need to purge incorrect records.
+  </Tab>
+  <Tab title="COORDINADOR">
+    Create and edit access, but no deletion.
+
+    - View and **create** records in assigned inventory modules
+    - **Edit** existing records
+    - Cannot delete records — request deletion from a DIRECTOR or ADMIN
+    - View dashboards and statistics
+  </Tab>
+  <Tab title="AUXILIAR_ADMINISTRATIVO">
+    Read-only access.
+
+    - View all records and statistics in assigned modules
+    - Cannot create, edit, or delete any record
+    - Cannot access the administration panel
+
+    If you need to make changes and your role is AUXILIAR_ADMINISTRATIVO, ask your administrator to upgrade your permissions.
+  </Tab>
+</Tabs>
+
+### Permission summary
+
+| Action | ADMIN | DIRECTOR | COORDINADOR | AUXILIAR_ADMINISTRATIVO |
+|---|:---:|:---:|:---:|:---:|
+| View records | ✓ | ✓ | ✓ | ✓ |
+| Create records | ✓ | ✓ | ✓ | — |
+| Edit records | ✓ | ✓ | ✓ | — |
+| Delete records | ✓ | ✓ | — | — |
+| Administration panel | ✓ | ✓ | — | — |
+| Manage users & roles | ✓ | — | — | — |
+
+## Session management
+
+After you log in, the system keeps you authenticated automatically. You do not need to log in every time you open the browser tab.
+
+- **Access tokens** are short-lived credentials stored only in your current browser tab (`sessionStorage`). They expire frequently.
+- **Refresh tokens** are longer-lived and stored in `localStorage`, so they survive tab closes and browser restarts.
+
+When an access token expires, the system silently requests a new one using the refresh token. This happens in the background — you do not see any interruption.
+
+<Note>
+If you are in the middle of filling out a form when the silent refresh happens, your work is not lost. The request that triggered the refresh is automatically retried with the new token.
+</Note>
+
+### Inactivity logout
+
+The system logs you out automatically after **5 minutes of inactivity** (no mouse movement, clicks, keyboard input, or scrolling). A toast notification tells you the session was closed due to inactivity.
+
+To avoid losing unsaved work, save records regularly using **Guardar** before stepping away from your desk.
+
+### Logging out
+
+Click your name or avatar in the top navigation, then select **Cerrar sesión**. The system notifies the server and clears all local tokens. You are redirected to the login page.
+
+## Changing your password
+
+You can change your password at any time from the **Perfil** section, not just on first login.
+
+<Steps>
+  <Step title="Open your profile">
+    Click your name or avatar in the top navigation and select **Perfil** or **Cambiar contraseña**.
+  </Step>
+  <Step title="Enter your current and new password">
+    Type your current password in **Contraseña actual**, then enter and confirm your new password in the fields below.
+  </Step>
+  <Step title="Save the change">
+    Click **Guardar**. The system validates the current password before applying the change. If the current password is wrong, you receive an error message and no change is made.
+  </Step>
+</Steps>
+
+<Note>
+Changing your password does not end your current session. You stay logged in with the new password taking effect immediately for future logins.
+</Note>
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="What if I forget my password?">
+    The system does not have a self-service password reset link. Contact your administrator and ask them to reset your password. They will set a new temporary password and your account will require a password change on your next login — the same flow as first-time setup.
+  </Accordion>
+  <Accordion title="What if my session expires while I am filling out a form?">
+    If the access token expires during a form submission, the API client automatically tries to refresh it and retries the original request. If the refresh token has also expired (for example, you left the browser open overnight), the system clears your local session and redirects you to the login page. Any unsaved form data in the browser is lost at that point — use **Guardar** frequently on long forms.
+  </Accordion>
+  <Accordion title="Why was I logged out after only a few minutes?">
+    The automatic inactivity timeout is set to 5 minutes. If you have not interacted with the page (moved the mouse, typed, clicked, or scrolled), the system considers the session idle and logs you out to protect against unauthorised access on unattended workstations.
+  </Accordion>
+  <Accordion title="Can I be logged in on two devices at the same time?">
+    Yes. Each device holds its own refresh token. Logging out on one device does not affect sessions on others. Your administrator can revoke all sessions for an account if needed.
+  </Accordion>
+  <Accordion title="My account says it is inactive — what do I do?">
+    Inactive accounts cannot log in. Contact your administrator. They can reactivate your account with a reason recorded in the account's status history.
+  </Accordion>
+  <Accordion title="I accepted the privacy notice but the modal appeared again">
+    This should not happen in normal use. If it does, it likely means your account was recreated by an administrator. Accept the notice again. If the problem persists, contact your administrator.
+  </Accordion>
+</AccordionGroup>

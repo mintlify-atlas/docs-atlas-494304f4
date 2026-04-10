@@ -1,0 +1,294 @@
+---
+title: 'Catálogo API — Asset Classification Catalog Endpoints'
+description: 'CRUD endpoints for the harmonized asset classification catalog. Maps subcuenta keys to government classifier codes used in all inventory modules.'
+keywords: ['catalogo', 'clasificacion armonizada', 'subcuenta', 'clasificador', 'patrimonio']
+---
+
+The Catálogo module provides the reference table of harmonized asset classification entries used across all inventory modules. Each record maps a `subcuenta_clave` (sub-account key) and its description to a government `clasificador_codigo` and its corresponding description. Other modules reference these keys via the `CLAVE ARMONIZADA` field.
+
+<Info>
+  All endpoints require a valid Bearer token. Include `Authorization: Bearer <token>` in every request header.
+</Info>
+
+<Note>
+  Unlike other asset modules, the Catálogo endpoint does not support paginated query parameters on the list endpoint — it returns all catalog entries in a single response. Client-side pagination and search are applied in the front-end.
+</Note>
+
+---
+
+## List catalog entries
+
+```
+GET /bienes/catalogo
+```
+
+Returns all classification catalog entries.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/catalogo" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Catálogo obtenido correctamente",
+      "data": [
+        {
+          "_id": "64a0b1c2d3e4f5a6b7c8d9e0",
+          "subcuenta_clave": "1241-01-00-00",
+          "subcuenta_descripcion": "MOBILIARIO Y EQUIPO DE ADMINISTRACIÓN",
+          "clasificador_codigo": 5111,
+          "clasificador_descripcion": "MUEBLES DE OFICINA Y ESTANTERÍA"
+        },
+        {
+          "_id": "64a0b1c2d3e4f5a6b7c8d9e1",
+          "subcuenta_clave": "1241-04-00-00",
+          "subcuenta_descripcion": "BIENES INFORMÁTICOS",
+          "clasificador_codigo": 5151,
+          "clasificador_descripcion": "EQUIPO DE CÓMPUTO Y ACCESORIOS"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single catalog entry
+
+```
+GET /bienes/catalogo/:id
+```
+
+Returns the full record for one catalog entry.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the catalog entry.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/catalogo/64a0b1c2d3e4f5a6b7c8d9e0" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64a0b1c2d3e4f5a6b7c8d9e0",
+        "subcuenta_clave": "1241-01-00-00",
+        "subcuenta_descripcion": "MOBILIARIO Y EQUIPO DE ADMINISTRACIÓN",
+        "clasificador_codigo": 5111,
+        "clasificador_descripcion": "MUEBLES DE OFICINA Y ESTANTERÍA"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a catalog entry
+
+```
+POST /bienes/catalogo
+```
+
+Creates a new classification entry. You should verify that neither the `subcuenta_clave` nor the `clasificador_codigo` duplicates an existing entry before creating.
+
+### Request body
+
+<ParamField body="subcuenta_clave" type="string" required>
+  Sub-account key used as the harmonized classification code (e.g., `1241-01-00-00`). This value maps directly to `CLAVE ARMONIZADA` in asset modules.
+</ParamField>
+
+<ParamField body="subcuenta_descripcion" type="string" required>
+  Human-readable description for the sub-account (e.g., `MOBILIARIO Y EQUIPO DE ADMINISTRACIÓN`).
+</ParamField>
+
+<ParamField body="clasificador_codigo" type="number" required>
+  Numeric government classifier code (e.g., `5111`).
+</ParamField>
+
+<ParamField body="clasificador_descripcion" type="string" required>
+  Description for the classifier code (e.g., `MUEBLES DE OFICINA Y ESTANTERÍA`).
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/catalogo" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "subcuenta_clave": "1241-08-00-00",
+        "subcuenta_descripcion": "EQUIPO DE COMUNICACIÓN Y TELECOMUNICACIÓN",
+        "clasificador_codigo": 5161,
+        "clasificador_descripcion": "EQUIPOS Y APARATOS DE COMUNICACIONES Y TELECOMUNICACIONES"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Catálogo creado exitosamente",
+      "data": {
+        "_id": "65c2d3e4f5a6b7c8d9e0f1a2",
+        "subcuenta_clave": "1241-08-00-00",
+        "subcuenta_descripcion": "EQUIPO DE COMUNICACIÓN Y TELECOMUNICACIÓN",
+        "clasificador_codigo": 5161,
+        "clasificador_descripcion": "EQUIPOS Y APARATOS DE COMUNICACIONES Y TELECOMUNICACIONES"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a catalog entry
+
+```
+PUT /bienes/catalogo/:id
+```
+
+Replaces all fields on an existing catalog entry.
+
+<Warning>
+  Modifying a `subcuenta_clave` value will not automatically update the `CLAVE ARMONIZADA` field on existing asset records that reference it. Update asset records separately if you need to propagate classification changes.
+</Warning>
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the catalog entry to update.
+</ParamField>
+
+The request body accepts the same fields as `POST /bienes/catalogo`.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/catalogo/65c2d3e4f5a6b7c8d9e0f1a2" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "subcuenta_clave": "1241-08-00-00",
+        "subcuenta_descripcion": "EQUIPO DE COMUNICACIÓN, TELECOMUNICACIÓN Y RADIOCOMUNICACIÓN",
+        "clasificador_codigo": 5161,
+        "clasificador_descripcion": "EQUIPOS Y APARATOS DE COMUNICACIONES Y TELECOMUNICACIONES"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Catálogo actualizado exitosamente",
+      "data": {
+        "_id": "65c2d3e4f5a6b7c8d9e0f1a2",
+        "subcuenta_descripcion": "EQUIPO DE COMUNICACIÓN, TELECOMUNICACIÓN Y RADIOCOMUNICACIÓN"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a catalog entry
+
+```
+DELETE /bienes/catalogo/:id
+```
+
+Permanently removes a catalog entry.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the catalog entry to delete.
+</ParamField>
+
+<Warning>
+  Deleting a catalog entry does not remove or update asset records that reference its `subcuenta_clave`. Orphaned `CLAVE ARMONIZADA` values on asset records will no longer resolve to a valid catalog entry.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/catalogo/65c2d3e4f5a6b7c8d9e0f1a2" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Catálogo eliminado exitosamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the operation.
+
+  <Expandable title="Catalogo fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="subcuenta_clave" type="string">
+      Sub-account classification key. Referenced as `CLAVE ARMONIZADA` across asset modules.
+    </ResponseField>
+    <ResponseField name="subcuenta_descripcion" type="string">
+      Human-readable sub-account description.
+    </ResponseField>
+    <ResponseField name="clasificador_codigo" type="number">
+      Numeric government classifier code.
+    </ResponseField>
+    <ResponseField name="clasificador_descripcion" type="string">
+      Description for the classifier code.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

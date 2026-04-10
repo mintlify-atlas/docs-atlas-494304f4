@@ -1,0 +1,367 @@
+---
+title: 'Personas API — Custodian Personnel Management Endpoints'
+description: 'CRUD and search endpoints for municipal staff records (personas). Personas must exist before resguardo custody assignments can be created.'
+keywords: ['personas', 'custodians', 'resguardantes', 'personal municipal', 'patrimony']
+---
+
+A **persona** is a staff member who can be designated as a responsible custodian (_resguardante_) for one or more government assets. Personas belong to exactly one [área](/api/areas) and must exist in the system before a [resguardo](/api/resguardos) can be created for them. The `nombre_completo`, `puesto`, and `id_area` fields together represent the person's institutional identity.
+
+All endpoints require a valid Bearer token in the `Authorization` header.
+
+<Info>
+  You must create the person's área first. See the [Areas API](/api/areas) to register one if it does not already exist.
+</Info>
+
+---
+
+## List personas
+
+Retrieve all registered personas, optionally filtered by área name.
+
+```
+GET /api/personas
+```
+
+### Query parameters
+
+<ParamField query="area" type="string">
+  Filter results to personas whose assigned área name contains this string (case-insensitive partial match). Omit to return all personas regardless of área.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/personas?area=Sistemas' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Personas obtenidas",
+      "data": [
+        {
+          "id": 3,
+          "nombre_completo": "María López Ramírez",
+          "puesto": "Analista de TI",
+          "id_area": 2,
+          "area": "Departamento de Sistemas"
+        },
+        {
+          "id": 7,
+          "nombre_completo": "Carlos Mendoza Pérez",
+          "puesto": "Soporte Técnico",
+          "id_area": 2,
+          "area": "Departamento de Sistemas"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Response fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates whether the request succeeded.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Human-readable status message.
+</ResponseField>
+
+<ResponseField name="data" type="object[]">
+  Array of persona records.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number">
+      Unique numeric identifier for the persona.
+    </ResponseField>
+    <ResponseField name="nombre_completo" type="string">
+      Full legal name of the staff member.
+    </ResponseField>
+    <ResponseField name="puesto" type="string">
+      Job title or position within the institution.
+    </ResponseField>
+    <ResponseField name="id_area" type="number">
+      Foreign key referencing the área this persona belongs to.
+    </ResponseField>
+    <ResponseField name="area" type="string">
+      Denormalized name of the persona's área (joined at query time). May be absent if the área was not found.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Search personas
+
+Perform a full-text search against the `nombre_completo` field. Use this endpoint for typeahead inputs or when you need to locate a person by partial name.
+
+```
+GET /api/personas/search?q=<query>
+```
+
+### Query parameters
+
+<ParamField query="q" type="string" required>
+  Search string matched against `nombre_completo`. URL-encode the value if it contains spaces or special characters.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/personas/search?q=Lopez' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Búsqueda completada",
+      "data": [
+        {
+          "id": 3,
+          "nombre_completo": "María López Ramírez",
+          "puesto": "Analista de TI",
+          "id_area": 2,
+          "area": "Departamento de Sistemas"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  The search endpoint returns the same shape as `GET /api/personas`. You can use both interchangeably in list views — choose `/search` when you have a user-provided query string, and the base list endpoint when you want to filter by área.
+</Note>
+
+---
+
+## Get a single persona
+
+Fetch the full details of one persona by their numeric ID.
+
+```
+GET /api/personas/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the persona to retrieve.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/personas/3' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Persona encontrada",
+      "data": {
+        "id": 3,
+        "nombre_completo": "María López Ramírez",
+        "puesto": "Analista de TI",
+        "id_area": 2,
+        "area": "Departamento de Sistemas"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a persona
+
+Register a new staff member as a potential asset custodian. All three body fields are required.
+
+```
+POST /api/personas
+```
+
+### Request body
+
+<ParamField body="nombre_completo" type="string" required>
+  Full legal name of the staff member. Used as the display name throughout the system.
+</ParamField>
+
+<ParamField body="puesto" type="string" required>
+  Official job title or position within the institution.
+</ParamField>
+
+<ParamField body="id_area" type="number" required>
+  ID of the área this persona belongs to. The área must already exist. See [List areas](/api/areas#list-areas) to retrieve valid IDs.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request POST \
+      --url 'https://patrimonio-gateway.onrender.com/api/personas' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "nombre_completo": "Ana Guerrero Salinas",
+        "puesto": "Jefa de Departamento",
+        "id_area": 4
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Persona creada correctamente",
+      "data": {
+        "id": 15,
+        "nombre_completo": "Ana Guerrero Salinas",
+        "puesto": "Jefa de Departamento",
+        "id_area": 4,
+        "area": "Departamento de Obras Públicas"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a persona
+
+Replace all editable fields on an existing persona record. The server performs a full replacement — you must send all three fields even if only one changed.
+
+```
+PUT /api/personas/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the persona to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="nombre_completo" type="string" required>
+  Updated full name of the staff member.
+</ParamField>
+
+<ParamField body="puesto" type="string" required>
+  Updated job title or position.
+</ParamField>
+
+<ParamField body="id_area" type="number" required>
+  Updated área ID. Moving a persona to a different área does not affect their existing resguardos.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request PUT \
+      --url 'https://patrimonio-gateway.onrender.com/api/personas/15' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "nombre_completo": "Ana Guerrero Salinas",
+        "puesto": "Directora de Departamento",
+        "id_area": 4
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Persona actualizada correctamente",
+      "data": {
+        "id": 15,
+        "nombre_completo": "Ana Guerrero Salinas",
+        "puesto": "Directora de Departamento",
+        "id_area": 4,
+        "area": "Departamento de Obras Públicas"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Changing `id_area` on a persona does not alter the área recorded on any of their active resguardos. Resguardo records reflect the area at the time of asset assignment.
+</Note>
+
+---
+
+## Delete a persona
+
+Permanently remove a persona from the system. This action is irreversible.
+
+```
+DELETE /api/personas/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the persona to delete.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request DELETE \
+      --url 'https://patrimonio-gateway.onrender.com/api/personas/15' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Persona eliminada correctamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  You cannot delete a persona who has active resguardos. Transfer or finalize all of their active custody records before deleting the persona record.
+</Warning>
+
+---
+
+## Error handling
+
+A failed request returns `"success": false` with a descriptive `message`:
+
+```json
+{
+  "success": false,
+  "message": "No se puede eliminar: la persona tiene resguardos activos"
+}
+```
+
+A `401` response with `"codigo": "TOKEN_EXPIRADO"` indicates your Bearer token has expired. Refresh it using the auth service and retry the original request.

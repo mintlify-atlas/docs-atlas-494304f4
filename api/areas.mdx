@@ -1,0 +1,288 @@
+---
+title: 'Areas API — Organizational Units Management Endpoints'
+description: 'List, create, update, and delete departmental areas that group assets and personnel within the government patrimony management system.'
+keywords: ['areas', 'departments', 'organizational units', 'patrimony', 'bienes']
+---
+
+An **área** is an organizational unit — a department, office, or division — within the government institution. Areas serve as the primary grouping dimension for both assets (_bienes_) and responsible persons (_personas_). Every asset is assigned to an área, and every persona belongs to one. Before you can register assets or personnel, the corresponding área must exist.
+
+All endpoints require a valid Bearer token in the `Authorization` header.
+
+<Info>
+  Deleting an área may fail if assets or personas are still associated with it. Reassign them to another área before deletion.
+</Info>
+
+---
+
+## List areas
+
+Retrieve all departmental areas registered in the system.
+
+```
+GET /api/areas
+```
+
+This endpoint returns the full list without pagination or filtering. The result set is typically small (tens of records), so no query parameters are needed.
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/areas' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Áreas obtenidas",
+      "data": [
+        {
+          "id": 1,
+          "nombre": "Dirección General",
+          "descripcion": "Oficina ejecutiva principal de la institución"
+        },
+        {
+          "id": 2,
+          "nombre": "Departamento de Sistemas",
+          "descripcion": "Administración de infraestructura tecnológica"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Response fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates whether the request succeeded.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Human-readable status message.
+</ResponseField>
+
+<ResponseField name="data" type="object[]">
+  Array of área records.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number">
+      Unique numeric identifier for the área.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Display name of the department or organizational unit.
+    </ResponseField>
+    <ResponseField name="descripcion" type="string">
+      Brief description of the área's function or responsibilities.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get a single area
+
+Fetch the details of one área by its numeric ID.
+
+```
+GET /api/areas/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the área to retrieve.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/areas/2' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Área encontrada",
+      "data": {
+        "id": 2,
+        "nombre": "Departamento de Sistemas",
+        "descripcion": "Administración de infraestructura tecnológica"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create an area
+
+Register a new organizational unit. Both `nombre` and `descripcion` are required.
+
+```
+POST /api/areas
+```
+
+### Request body
+
+<ParamField body="nombre" type="string" required>
+  Display name for the new área. Should be unique and recognizable to platform users.
+</ParamField>
+
+<ParamField body="descripcion" type="string" required>
+  Description of the área's purpose, responsibilities, or scope within the institution.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request POST \
+      --url 'https://patrimonio-gateway.onrender.com/api/areas' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "nombre": "Departamento de Recursos Humanos",
+        "descripcion": "Gestión del personal y nómina institucional"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Área creada correctamente",
+      "data": {
+        "id": 8,
+        "nombre": "Departamento de Recursos Humanos",
+        "descripcion": "Gestión del personal y nómina institucional"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update an area
+
+Replace the `nombre` and `descripcion` of an existing área. Both fields are required in the request body; the server performs a full replacement, not a partial patch.
+
+```
+PUT /api/areas/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the área to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="nombre" type="string" required>
+  New display name for the área.
+</ParamField>
+
+<ParamField body="descripcion" type="string" required>
+  New description for the área.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request PUT \
+      --url 'https://patrimonio-gateway.onrender.com/api/areas/8' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "nombre": "Recursos Humanos y Nómina",
+        "descripcion": "Gestión integral de personal, prestaciones y nómina institucional"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Área actualizada correctamente",
+      "data": {
+        "id": 8,
+        "nombre": "Recursos Humanos y Nómina",
+        "descripcion": "Gestión integral de personal, prestaciones y nómina institucional"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Updating an área's `nombre` automatically propagates the new name anywhere the área is displayed in the UI (asset lists, persona cards, resguardo views), since the name is joined at query time rather than denormalized.
+</Note>
+
+---
+
+## Delete an area
+
+Permanently remove an área from the system. This action is irreversible.
+
+```
+DELETE /api/areas/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the área to delete.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request DELETE \
+      --url 'https://patrimonio-gateway.onrender.com/api/areas/8' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Área eliminada correctamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  You cannot delete an área that still has personas or bienes assigned to it. Reassign or delete all associated records first, then retry the deletion.
+</Warning>
+
+---
+
+## Error handling
+
+A failed request returns `"success": false` with a descriptive `message`:
+
+```json
+{
+  "success": false,
+  "message": "Error al eliminar: el área tiene registros asociados"
+}
+```
+
+A `401` response with `"codigo": "TOKEN_EXPIRADO"` indicates your Bearer token has expired. Refresh it using the auth service and retry the original request.

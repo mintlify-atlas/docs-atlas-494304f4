@@ -1,0 +1,370 @@
+---
+title: 'Balístico API — Ballistic Equipment Endpoints'
+description: 'Register and manage ballistic protection equipment including vests, shields, and armored gear assigned to municipal security personnel.'
+keywords: ['balistico', 'equipo balistico', 'chaleco', 'proteccion', 'patrimonio']
+---
+
+The Balístico module manages ballistic protection equipment such as body armor, ballistic vests, and shields assigned to municipal police and security personnel. Each record tracks the custodian, unit count, description, brand, model, and serial numbers.
+
+<Info>
+  All endpoints require a valid Bearer token. Include `Authorization: Bearer <token>` in every request header.
+</Info>
+
+<Warning>
+  This module contains sensitive security inventory. Access is restricted to users with explicit `canViewBalistico` permissions. Treat all data returned from these endpoints as confidential.
+</Warning>
+
+---
+
+## List ballistic assets
+
+```
+GET /bienes/balistico
+```
+
+Returns a paginated list of ballistic equipment records.
+
+### Query parameters
+
+<ParamField query="resguardante" type="string">
+  Filter by custodian name (`Nombre del resguardante`). Partial text match.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number. Defaults to `1`.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Records per page. Recommended maximum: `200`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/balistico?resguardante=GARCIA&page=1&limit=20" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registros obtenidos correctamente",
+      "data": [
+        {
+          "_id": "64e5f6a7b8c9d0e1f2a3b4c5",
+          "Nombre del resguardante": "OFFICER GARCÍA REYES",
+          "Unidad": 2,
+          "Descripción": "CHALECO ANTIBALAS NIVEL III-A",
+          "Marca": "SAFARILAND",
+          "Modelo": "3S-IIIA-XL",
+          "No. Serie": "SL-2022-00301, SL-2022-00302",
+          "Observaciones": "Asignados a turno nocturno"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get ballistic asset statistics
+
+```
+GET /bienes/balistico/stats
+```
+
+Returns aggregate counts for ballistic equipment by custodian and unit totals.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/balistico/stats" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total_registros": 185,
+        "total_unidades": 412,
+        "por_marca": {
+          "SAFARILAND": 120,
+          "POINT BLANK": 65
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single ballistic asset
+
+```
+GET /bienes/balistico/:id
+```
+
+Returns the full record for one ballistic equipment entry.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the ballistic equipment record.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X GET \
+      "https://patrimonio-gateway.onrender.com/bienes/balistico/64e5f6a7b8c9d0e1f2a3b4c5" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Registro obtenido",
+      "data": {
+        "_id": "64e5f6a7b8c9d0e1f2a3b4c5",
+        "Nombre del resguardante": "OFFICER GARCÍA REYES",
+        "Unidad": 2,
+        "Descripción": "CHALECO ANTIBALAS NIVEL III-A",
+        "Marca": "SAFARILAND",
+        "Modelo": "3S-IIIA-XL",
+        "No. Serie": "SL-2022-00301, SL-2022-00302",
+        "Observaciones": "Asignados a turno nocturno"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a ballistic asset
+
+```
+POST /bienes/balistico
+```
+
+Creates a new ballistic equipment record.
+
+### Request body
+
+<ParamField body="Nombre del resguardante" type="string" required>
+  Full name of the officer or personnel assigned as custodian.
+</ParamField>
+
+<ParamField body="Unidad" type="number" required>
+  Number of physical units in this record. Must be at least `1`.
+</ParamField>
+
+<ParamField body="Descripción" type="string" required>
+  Description of the ballistic equipment (e.g., `CHALECO ANTIBALAS NIVEL III-A`).
+</ParamField>
+
+<ParamField body="Marca" type="string" required>
+  Brand or manufacturer name.
+</ParamField>
+
+<ParamField body="Modelo" type="string" required>
+  Model designation.
+</ParamField>
+
+<ParamField body="No. Serie" type="string" required>
+  Serial number(s). For multi-unit entries, separate values with commas: `SL-2022-00301, SL-2022-00302`.
+</ParamField>
+
+<ParamField body="Observaciones" type="string">
+  Optional notes or remarks.
+</ParamField>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X POST \
+      "https://patrimonio-gateway.onrender.com/bienes/balistico" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "Nombre del resguardante": "OFICIAL TORRES LUNA",
+        "Unidad": 3,
+        "Descripción": "ESCUDO BALÍSTICO NIVEL IIIA MANO",
+        "Marca": "UNITED SHIELD",
+        "Modelo": "SP10-IIIA",
+        "No. Serie": "US-2023-00410, US-2023-00411, US-2023-00412",
+        "Observaciones": "Adquiridos para unidad táctica"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Equipo balístico creado exitosamente",
+      "data": {
+        "_id": "65a0b1c2d3e4f5a6b7c8d9e0",
+        "Nombre del resguardante": "OFICIAL TORRES LUNA",
+        "Unidad": 3,
+        "Descripción": "ESCUDO BALÍSTICO NIVEL IIIA MANO",
+        "Marca": "UNITED SHIELD",
+        "Modelo": "SP10-IIIA",
+        "No. Serie": "US-2023-00410, US-2023-00411, US-2023-00412",
+        "Observaciones": "Adquiridos para unidad táctica"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a ballistic asset
+
+```
+PUT /bienes/balistico/:id
+```
+
+Replaces all fields on an existing ballistic equipment record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the ballistic equipment record to update.
+</ParamField>
+
+The request body accepts the same fields as `POST /bienes/balistico`.
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X PUT \
+      "https://patrimonio-gateway.onrender.com/bienes/balistico/65a0b1c2d3e4f5a6b7c8d9e0" \
+      -H "Authorization: Bearer <token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "Nombre del resguardante": "OFICIAL TORRES LUNA",
+        "Unidad": 3,
+        "Descripción": "ESCUDO BALÍSTICO NIVEL IIIA MANO",
+        "Marca": "UNITED SHIELD",
+        "Modelo": "SP10-IIIA",
+        "No. Serie": "US-2023-00410, US-2023-00411, US-2023-00412",
+        "Observaciones": "Uno requiere mantenimiento preventivo"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Equipo balístico actualizado exitosamente",
+      "data": {
+        "_id": "65a0b1c2d3e4f5a6b7c8d9e0",
+        "Observaciones": "Uno requiere mantenimiento preventivo"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a ballistic asset
+
+```
+DELETE /bienes/balistico/:id
+```
+
+Permanently removes a ballistic equipment record.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The MongoDB `_id` of the record to delete.
+</ParamField>
+
+<Warning>
+  Deletion is permanent. Due to the security-sensitive nature of this inventory, ensure proper authorization and record-keeping before removing any ballistic equipment entry.
+</Warning>
+
+<Tabs>
+  <Tab title="Request">
+    ```bash
+    curl -X DELETE \
+      "https://patrimonio-gateway.onrender.com/bienes/balistico/65a0b1c2d3e4f5a6b7c8d9e0" \
+      -H "Authorization: Bearer <token>"
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Equipo balístico eliminado exitosamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Response schema
+
+<ResponseField name="success" type="boolean">
+  `true` when the operation completed without errors.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Human-readable status description.
+</ResponseField>
+
+<ResponseField name="data" type="object | array">
+  The payload for the operation.
+
+  <Expandable title="Balistico fields">
+    <ResponseField name="_id" type="string">
+      MongoDB document identifier.
+    </ResponseField>
+    <ResponseField name="Nombre del resguardante" type="string">
+      Full name of the assigned custodian.
+    </ResponseField>
+    <ResponseField name="Unidad" type="number">
+      Number of physical units in the record.
+    </ResponseField>
+    <ResponseField name="Descripción" type="string">
+      Equipment description.
+    </ResponseField>
+    <ResponseField name="Marca" type="string">
+      Brand name.
+    </ResponseField>
+    <ResponseField name="Modelo" type="string">
+      Model designation.
+    </ResponseField>
+    <ResponseField name="No. Serie" type="string">
+      Serial number(s), comma-separated for multi-unit records.
+    </ResponseField>
+    <ResponseField name="Observaciones" type="string">
+      Optional notes.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Error responses
+
+| Status | `success` | Cause |
+|--------|-----------|-------|
+| `401` | `false` | Missing or expired Bearer token. |
+| `403` | `false` | Authenticated user lacks `canViewBalistico` permission. |
+| `404` | `false` | Record not found for the given `id`. |
+| `422` | `false` | Missing required fields in request body. |
+| `500` | `false` | Internal server error. |

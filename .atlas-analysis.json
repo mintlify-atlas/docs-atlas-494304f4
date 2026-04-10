@@ -1,0 +1,136 @@
+{
+  "projectType": "saas",
+  "projectName": "Sistema de Gestión de Bienes",
+  "projectDescription": "A web-based patrimony and asset management system for government entities, enabling inventory tracking of furniture, vehicles, real estate, computing equipment, and ballistic assets with role-based access control.",
+  "theme": "almond",
+  "primaryColor": "#f76040",
+  "lightColor": "#13c5be",
+  "darkColor": "#a35cfb",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/dashboard",
+              "features/inventory-modules",
+              "features/resguardos",
+              "features/catalogo"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "admin/users-roles",
+              "admin/permissions",
+              "admin/import-data"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/managing-assets",
+              "guides/asset-assignment",
+              "guides/printing-labels",
+              "guides/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Assets",
+            "pages": [
+              "api/muebles",
+              "api/computo",
+              "api/inmuebles",
+              "api/vehiculos",
+              "api/balistico",
+              "api/control",
+              "api/catalogo"
+            ]
+          },
+          {
+            "group": "Management",
+            "pages": [
+              "api/resguardos",
+              "api/areas",
+              "api/personas"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-category asset inventory (furniture, computing, vehicles, real estate, ballistic equipment)",
+    "Role-based access control with ADMIN, DIRECTOR, COORDINADOR, and AUXILIAR_ADMINISTRATIVO roles",
+    "Asset custody tracking (resguardos) with transfer and assignment history",
+    "Dashboard with visual statistics and charts per asset category",
+    "QR code and barcode label generation for physical asset tagging",
+    "Bulk data import via spreadsheets",
+    "JWT authentication with access/refresh token rotation",
+    "Printable inventory reports"
+  ],
+  "publicApiSurface": [
+    "POST /auth/login",
+    "POST /auth/logout",
+    "POST /auth/refresh",
+    "GET /auth/me",
+    "GET /bienes/muebles",
+    "POST /bienes/muebles",
+    "PUT /bienes/muebles/:id",
+    "DELETE /bienes/muebles/:id",
+    "GET /bienes/computo",
+    "POST /bienes/computo",
+    "GET /bienes/inmuebles",
+    "POST /bienes/inmuebles",
+    "GET /bienes/vehiculos",
+    "POST /bienes/vehiculos",
+    "GET /bienes/balistico",
+    "POST /bienes/balistico",
+    "GET /bienes/control",
+    "POST /bienes/control",
+    "GET /bienes/catalogo",
+    "POST /bienes/catalogo",
+    "GET /bienes/stats",
+    "GET /bienes/search",
+    "GET /api/areas",
+    "POST /api/areas",
+    "GET /api/personas",
+    "POST /api/personas",
+    "GET /api/bienes",
+    "POST /api/bienes",
+    "GET /api/vehiculos",
+    "POST /api/vehiculos",
+    "GET /api/resguardos",
+    "POST /api/resguardos",
+    "POST /api/resguardos/transferir",
+    "PATCH /api/resguardos/:id/finalizar",
+    "GET /usuarios",
+    "POST /usuarios",
+    "PATCH /usuarios/:id/estado",
+    "PATCH /usuarios/:id/roles",
+    "GET /roles",
+    "POST /roles"
+  ]
+}

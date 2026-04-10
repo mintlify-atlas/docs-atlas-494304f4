@@ -1,0 +1,481 @@
+---
+title: 'Resguardos (Custody) API — Asset Assignment Endpoints'
+description: 'Endpoints to create, transfer, finalize, and list custody records (resguardos) linking government assets to responsible custodians.'
+keywords: ['resguardos', 'custody', 'asset assignment', 'transferir', 'patrimony']
+---
+
+A **resguardo** is a custody record that formally assigns a government asset (_bien_) to a responsible person (_persona_). Every active bien can have at most one active resguardo at a time. When you transfer custody, the system atomically closes the current resguardo and opens a new one for the incoming custodian.
+
+All endpoints require a valid Bearer token in the `Authorization` header. The API returns a unified envelope with `success`, `message`, and `data` fields on every response.
+
+<Info>
+  A persona must exist before you can create a resguardo. See the [Personas API](/api/personas) to create one first.
+</Info>
+
+---
+
+## List resguardos
+
+Retrieve a paginated list of all custody records. Use the query parameters to narrow results to active records or to search by custodian name or asset description.
+
+```
+GET /api/resguardos
+```
+
+### Query parameters
+
+<ParamField query="activos" type="boolean">
+  When `true`, returns only active (open) resguardos. When `false`, returns only finalized records. Omit to return all records.
+</ParamField>
+
+<ParamField query="persona" type="string">
+  Partial-match text search against the custodian's full name (`nombre_completo`).
+</ParamField>
+
+<ParamField query="bien" type="string">
+  Partial-match text search against the asset's description or inventory number.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos?activos=true&persona=Lopez' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardos obtenidos",
+      "data": [
+        {
+          "id": 12,
+          "id_bien": 7,
+          "id_persona": 3,
+          "fecha_asignacion": "2025-03-10T00:00:00.000Z",
+          "fecha_finalizacion": null,
+          "observaciones": "Asignado durante inventario anual",
+          "activo": true,
+          "bien": "Laptop Dell XPS 15",
+          "persona": "María López Ramírez"
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Response fields
+
+<ResponseField name="success" type="boolean" required>
+  Indicates whether the request succeeded.
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Human-readable status message.
+</ResponseField>
+
+<ResponseField name="data" type="object[]">
+  Array of resguardo records.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number">
+      Unique identifier for the resguardo.
+    </ResponseField>
+    <ResponseField name="id_bien" type="number">
+      Foreign key referencing the assigned asset.
+    </ResponseField>
+    <ResponseField name="id_persona" type="number">
+      Foreign key referencing the responsible custodian.
+    </ResponseField>
+    <ResponseField name="fecha_asignacion" type="string">
+      ISO 8601 timestamp of when the custody began.
+    </ResponseField>
+    <ResponseField name="fecha_finalizacion" type="string">
+      ISO 8601 timestamp of when custody ended. `null` if the resguardo is still active.
+    </ResponseField>
+    <ResponseField name="observaciones" type="string">
+      Free-text notes recorded at assignment. `null` if none were provided.
+    </ResponseField>
+    <ResponseField name="activo" type="boolean">
+      `true` when the resguardo is currently open; `false` when finalized.
+    </ResponseField>
+    <ResponseField name="bien" type="string">
+      Denormalized description of the assigned asset (joined at query time).
+    </ResponseField>
+    <ResponseField name="persona" type="string">
+      Denormalized full name of the custodian (joined at query time).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Get resguardo statistics
+
+Returns aggregate counts and summary metrics for the custody module — useful for dashboard widgets.
+
+```
+GET /api/resguardos/stats
+```
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos/stats' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Estadísticas obtenidas",
+      "data": {
+        "total": 148,
+        "activos": 112,
+        "finalizados": 36
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Get a single resguardo
+
+Fetch the full details of one custody record by its numeric ID.
+
+```
+GET /api/resguardos/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the resguardo to retrieve.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request GET \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos/12' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardo encontrado",
+      "data": {
+        "id": 12,
+        "id_bien": 7,
+        "id_persona": 3,
+        "fecha_asignacion": "2025-03-10T00:00:00.000Z",
+        "fecha_finalizacion": null,
+        "observaciones": "Asignado durante inventario anual",
+        "activo": true,
+        "bien": "Laptop Dell XPS 15",
+        "persona": "María López Ramírez"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Create a resguardo
+
+Assign an asset to a custodian by creating a new, active resguardo record. The asset (`id_bien`) must not already have an active resguardo.
+
+```
+POST /api/resguardos
+```
+
+### Request body
+
+<ParamField body="id_bien" type="number" required>
+  ID of the asset to assign. The asset must not currently be under an active resguardo.
+</ParamField>
+
+<ParamField body="id_persona" type="number" required>
+  ID of the person who will be responsible for the asset.
+</ParamField>
+
+<ParamField body="observaciones" type="string">
+  Optional notes to record with this assignment (e.g., asset condition at handoff).
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request POST \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "id_bien": 7,
+        "id_persona": 3,
+        "observaciones": "Equipo entregado en buen estado"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardo creado correctamente",
+      "data": {
+        "id": 13,
+        "id_bien": 7,
+        "id_persona": 3,
+        "fecha_asignacion": "2026-04-10T14:22:00.000Z",
+        "fecha_finalizacion": null,
+        "observaciones": "Equipo entregado en buen estado",
+        "activo": true
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Creating a resguardo for an asset that already has an active resguardo will return an error. Use the [transfer endpoint](#transfer-custody) to change custodians instead.
+</Warning>
+
+---
+
+## Transfer custody
+
+Transfer an asset from its current custodian to a new one in a single atomic operation. The server finalizes the existing active resguardo (setting `activo = false` and stamping `fecha_finalizacion`) and immediately creates a new resguardo for `id_persona_nueva`.
+
+```
+POST /api/resguardos/transferir
+```
+
+<Note>
+  This endpoint differs from `POST /api/resguardos` in that it does not require you to manually finalize the current record first. Both the close and the open happen inside a single server-side transaction.
+</Note>
+
+### Request body
+
+<ParamField body="id_bien" type="number" required>
+  ID of the asset whose custody you want to transfer. The asset must have an active resguardo.
+</ParamField>
+
+<ParamField body="id_persona_nueva" type="number" required>
+  ID of the person who will receive custody of the asset.
+</ParamField>
+
+<ParamField body="observaciones" type="string">
+  Optional notes to record on the new resguardo (e.g., reason for transfer).
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request POST \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos/transferir' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "id_bien": 7,
+        "id_persona_nueva": 9,
+        "observaciones": "Reasignación por cambio de área"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardo transferido correctamente",
+      "data": {
+        "id": 14,
+        "id_bien": 7,
+        "id_persona": 9,
+        "fecha_asignacion": "2026-04-10T14:35:00.000Z",
+        "fecha_finalizacion": null,
+        "observaciones": "Reasignación por cambio de área",
+        "activo": true
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Finalize a resguardo
+
+Close an active resguardo without transferring it to anyone. Use this when an asset is returned to the pool, decommissioned, or lost. The record remains in the system with `activo = false`.
+
+```
+PATCH /api/resguardos/:id/finalizar
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the resguardo to finalize. Must be an active record.
+</ParamField>
+
+### Request body
+
+<ParamField body="observaciones" type="string">
+  Optional notes explaining why the resguardo is being closed.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request PATCH \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos/12/finalizar' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "observaciones": "Equipo dado de baja por daño total"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardo finalizado correctamente",
+      "data": {
+        "id": 12,
+        "id_bien": 7,
+        "id_persona": 3,
+        "fecha_asignacion": "2025-03-10T00:00:00.000Z",
+        "fecha_finalizacion": "2026-04-10T14:40:00.000Z",
+        "observaciones": "Equipo dado de baja por daño total",
+        "activo": false
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Update a resguardo
+
+Update the `observaciones` field of an existing resguardo. This is the only mutable field on a resguardo record — dates, person, and asset references are immutable after creation.
+
+```
+PUT /api/resguardos/:id
+```
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the resguardo to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="observaciones" type="string" required>
+  Replacement text for the observations field. Send an empty string to clear it.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request PUT \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos/12' \
+      --header 'Authorization: Bearer <token>' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "observaciones": "Nota corregida: equipo en buen estado al momento de asignación"
+      }'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardo actualizado",
+      "data": {
+        "id": 12,
+        "observaciones": "Nota corregida: equipo en buen estado al momento de asignación"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Delete a resguardo
+
+Permanently remove a resguardo record from the database. This action is irreversible.
+
+```
+DELETE /api/resguardos/:id
+```
+
+<Warning>
+  Deleting a resguardo does not automatically release the asset for reassignment if there are referential integrity constraints on the server. Prefer [finalizing](#finalize-a-resguardo) the record to preserve the audit trail.
+</Warning>
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the resguardo to delete.
+</ParamField>
+
+### Example request
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl --request DELETE \
+      --url 'https://patrimonio-gateway.onrender.com/api/resguardos/12' \
+      --header 'Authorization: Bearer <token>'
+    ```
+  </Tab>
+  <Tab title="Response">
+    ```json
+    {
+      "success": true,
+      "message": "Resguardo eliminado correctamente"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Error handling
+
+All endpoints follow the same error envelope. A failed request returns `"success": false` with a descriptive `message`:
+
+```json
+{
+  "success": false,
+  "message": "El bien ya tiene un resguardo activo"
+}
+```
+
+A `401` response with `"codigo": "TOKEN_EXPIRADO"` indicates your Bearer token has expired. Refresh it using the auth service and retry the original request.

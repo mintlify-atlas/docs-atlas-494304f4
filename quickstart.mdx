@@ -1,80 +1,127 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quickstart: register your first asset in the system'
+description: 'A step-by-step guide for new users — from first login through completing a mandatory password change to creating an asset record.'
+keywords: ['quickstart', 'getting started', 'primer inicio', 'registro de bien', 'asset registration']
 ---
 
-## Get started in three steps
+This guide walks you through your very first session in the Sistema de Gestión de Bienes. You will log in with the credentials your administrator provided, complete the two one-time setup steps required for new accounts, and finish with a confirmed asset record visible in an inventory module.
 
-Get your documentation site running locally and make your first customization.
+<Info>
+Your administrator creates your account and assigns you a temporary password. You cannot skip the first-time setup steps — the system blocks navigation until both are complete.
+</Info>
 
-### Step 1: Set up your local environment
+<Steps>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Open the login page">
+    Navigate to the application URL provided by your administrator. You will see the **Iniciar sesión** form on the right side of the screen.
 
-### Step 2: Deploy your changes
+    On the first load, the login page automatically contacts the backend microservices to wake them up. A status panel shows each service as **Dormido → Iniciando → Listo**. Wait until the critical services (Gateway, Autenticación, Bienes) show **Listo** before submitting the form — this usually takes 15–30 seconds on a cold start.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    <Tip>
+    If you see a "Servicio no disponible" error after the services appear ready, wait ten seconds and try again. The gateway may still be finishing its startup sequence.
+    </Tip>
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Enter your credentials and log in">
+    Type your institutional email address (e.g., `usuario@atotonilco.gob.mx`) and your temporary password into the form, then click **Acceder al sistema**.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    If your credentials are correct, the system greets you with a welcome toast showing your name and assigned role. If you see an error, confirm the email and password with your administrator — accounts can be deactivated or have failed login attempts tracked.
 
-### Step 3: Go live
+    ```
+    Email:    usuario@atotonilco.gob.mx
+    Password: (temporary password provided by admin)
+    ```
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Accept the privacy notice (first time only)">
+    New accounts are flagged with `avisoPrivacidadAceptado: false`. Immediately after login a full-screen **Aviso de Privacidad** modal appears. Read the notice, then click the acceptance button to proceed.
 
-## Next steps
+    <Warning>
+    If you click **Rechazar**, the system logs you out immediately. You must accept the privacy notice to use the platform. Contact your administrator if you have concerns about the notice content.
+    </Warning>
 
-Now that you have your docs running, explore these key features:
+    Acceptance is recorded on your account with a timestamp. This modal will never appear again for your account.
+  </Step>
 
-<CardGroup cols={2}>
+  <Step title="Change your password (first time only)">
+    Once the privacy notice is accepted, a **Cambio de Contraseña** modal appears if your account has `requiereCambioPassword: true`. This is set automatically for all accounts created by an administrator.
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+    Enter your current (temporary) password in the first field, then choose and confirm a new password. Click **Guardar** to apply the change.
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+    Your new password must meet the minimum requirements shown in the modal. After a successful change, the modal closes and you land on the main dashboard.
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+    <Note>
+    You can change your password again at any time from your profile section — this first-time change is mandatory and cannot be postponed.
+    </Note>
+  </Step>
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+  <Step title="Explore the dashboard">
+    The dashboard is the first screen you see after setup is complete. It displays:
 
-</CardGroup>
+    - **Summary cards** — total asset counts per module (Muebles, Vehículos, Cómputo, Balístico, Inmuebles, Control, Catálogo, and a grand total)
+    - **Bar chart** — distribution of assets across all modules
+    - **Donut chart** — proportional breakdown of the inventory by category
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+    Spend a moment here to get a sense of what is already in the system before adding new records.
+  </Step>
+
+  <Step title="Navigate to an inventory module">
+    Use the sidebar to open the module where you want to create your first record. For a general office asset, choose **Muebles**. For a computer or peripheral, choose **Cómputo**.
+
+    Each module page shows:
+    - A filterable, paginated list of existing records
+    - Per-module statistics at the top
+    - A **Nuevo** or **Agregar** button (visible only if your role permits creating records)
+
+    <Info>
+    If you do not see a **Nuevo** button, your role is `AUXILIAR_ADMINISTRATIVO`, which is read-only. Ask your administrator to assign a higher-privilege role if you need to create records.
+    </Info>
+  </Step>
+
+  <Step title="Create your first asset record">
+    Click **Nuevo** (or **Agregar bien**) to open the asset creation form. Fill in the required fields for your chosen module. For **Muebles**, the typical required fields are:
+
+    | Field | Example value |
+    |---|---|
+    | Número de inventario | `MUE-2026-001` |
+    | Descripción | `Escritorio ejecutivo color negro` |
+    | Área | `Presidencia` |
+    | Condición | `Bueno` |
+    | Resguardante | Select from the personnel list |
+
+    Once all required fields are filled, click **Guardar**. The system sends the record to `POST /bienes/muebles` (or the equivalent endpoint for your chosen module) and shows a success notification.
+
+    <Tip>
+    The **Número de inventario** must be unique within the module. If you receive a duplicate-key error, adjust the number and try again.
+    </Tip>
+  </Step>
+
+  <Step title="Confirm the record in the list">
+    After saving, you are returned to the module list. Your new asset appears as the most recent entry. Click on the row to open the detail view and verify that all the information was saved correctly.
+
+    You have successfully registered your first asset. From here you can:
+    - Assign or transfer a resguardo (custody assignment)
+    - Generate a QR or barcode label for the asset
+    - Continue adding more records to any module
+  </Step>
+
+</Steps>
+
+## Role-based differences
+
+Your experience may vary depending on the role your administrator assigned:
+
+<Tabs>
+  <Tab title="ADMIN">
+    Full access to all modules and the administration panel. No restrictions on creating, editing, or deleting records. Can manage users and roles.
+  </Tab>
+  <Tab title="DIRECTOR">
+    Full CRUD access to all inventory modules including deletion. Can access the administration panel but cannot manage system-level settings.
+  </Tab>
+  <Tab title="COORDINADOR">
+    Can create and edit asset records in assigned modules. Cannot delete records. Read access to the dashboard and statistics.
+  </Tab>
+  <Tab title="AUXILIAR_ADMINISTRATIVO">
+    Read-only access. Can view all records and statistics but cannot create, edit, or delete any asset. Contact your administrator if you need write access.
+  </Tab>
+</Tabs>

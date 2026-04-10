@@ -1,0 +1,86 @@
+---
+title: 'Platform overview: modules, roles, and architecture'
+description: 'Learn what the Sistema de Gestión de Bienes does, who it serves, and how its modules, roles, and REST API fit together.'
+keywords: ['patrimonio', 'asset management', 'government', 'bienes municipales', 'inventario']
+---
+
+The Sistema de Gestión de Bienes is a web-based platform built for Mexican municipal governments to track, control, and report on every physical asset they own — from office furniture to armored vehicles. It replaces paper-based registries and disconnected spreadsheets with a single, role-controlled system that records custody, condition, location, and audit history for each asset in real time.
+
+The platform is operated by the H. Ayuntamiento de Atotonilco de Tula (Hidalgo) and is accessible only to authorized municipal staff.
+
+## What you can do
+
+<CardGroup cols={2}>
+  <Card title="Manage six inventory modules" icon="boxes-stacking">
+    Register and track muebles, equipo de cómputo, vehículos, inmuebles, material balístico, and control assets in dedicated catalogues with per-module filters and statistics.
+  </Card>
+  <Card title="Track custody with resguardos" icon="user-check">
+    Assign each asset to a responsible person (resguardante), transfer custody between staff, and maintain a full chain-of-custody history.
+  </Card>
+  <Card title="Dashboard with live statistics" icon="chart-bar">
+    See totals by module, condition, and area from the moment you log in — updated every time the data changes.
+  </Card>
+  <Card title="Role-based access control" icon="shield-halved">
+    Four roles (ADMIN, DIRECTOR, COORDINADOR, AUXILIAR_ADMINISTRATIVO) determine exactly what each user can see, create, edit, or delete.
+  </Card>
+  <Card title="QR and barcode label generation" icon="qrcode">
+    Print QR codes and barcode labels for any registered asset to support physical verification rounds.
+  </Card>
+  <Card title="Bulk import from spreadsheets" icon="file-arrow-up">
+    Upload Excel files to import large batches of assets into any inventory module without entering records one by one.
+  </Card>
+</CardGroup>
+
+## Inventory modules
+
+The system organises assets into six dedicated modules, each with its own catalogue, filters, and statistics endpoint:
+
+| Module | What it covers |
+|---|---|
+| **Muebles** | Office furniture, fixtures, and general movable property |
+| **Cómputo** | Computers, printers, monitors, and IT equipment |
+| **Vehículos** | Municipal vehicles (plates, make, model, year, serial number) |
+| **Inmuebles** | Real estate and fixed property owned by the municipality |
+| **Balístico** | Ballistic and security equipment assigned to personnel |
+| **Control** | General controlled assets that don't fit other categories |
+
+Each module exposes a consistent set of operations: list with filters, view a single record, create, update, and delete (subject to your role's permissions).
+
+## System architecture
+
+The frontend is a React 18 + TypeScript single-page application. All data flows through a single REST API gateway:
+
+```
+https://patrimonio-gateway.onrender.com
+```
+
+The gateway routes requests to a set of independent microservices:
+
+```
+Browser (React SPA)
+       │
+       ▼
+patrimonio-gateway.onrender.com   ← single entry point
+       │
+       ├── patrimonio-apiservice-auth   ← authentication & user management
+       ├── bienes-service               ← inventory modules (muebles, cómputo, etc.)
+       ├── patrimonio-loadimages        ← file and image uploads
+       └── patrimonio-importexeldb      ← bulk Excel import
+```
+
+<Note>
+Because the backend runs on Render's free tier, microservices may be in a "sleeping" state when no one has used them recently. The login page wakes them automatically — expect a 15–30 second startup delay on the first request of the day.
+</Note>
+
+Authentication uses short-lived access tokens (stored in `sessionStorage`) and longer-lived refresh tokens (stored in `localStorage`). The client refreshes access tokens automatically; you are only redirected to the login page when the refresh token itself has expired or been invalidated.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Log in and register your first asset in under ten minutes.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Understand roles, first-time login steps, and session behaviour.
+  </Card>
+</CardGroup>

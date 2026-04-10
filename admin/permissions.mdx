@@ -1,0 +1,167 @@
+---
+title: 'Permission model: modules, actions, and role matrix'
+description: 'Module-based permission model with four actions (crear, leer, editar, eliminar) and the full permission matrix for all built-in roles in the system.'
+keywords: ['permisos', 'roles', 'módulos', 'acciones', 'CRUD', 'acceso', 'matrix']
+---
+
+Access control in the Sistema de Gestión de Bienes is entirely role-based. Permissions are never assigned directly to individual users — instead, each role carries a list of modules the role can access and exactly which operations are allowed per module. When a user logs in, the backend aggregates the permissions from all their assigned roles and returns a single flat list that the application uses for every access check. Changing a role's permissions instantly affects every user who holds that role.
+
+---
+
+## How permissions are structured
+
+Every permission entry has two fields:
+
+- **modulo** — the functional area being protected (e.g., `muebles`, `usuarios`).
+- **acciones** — an array of allowed operations chosen from four values: `crear`, `leer`, `editar`, `eliminar`.
+
+A user can only see a module in the navigation when they have at least the `leer` action for that module. The create, edit, and delete buttons inside each module are shown only when the corresponding action is present.
+
+```json
+// Example: permissions for a COORDINADOR-level user
+{
+  "permisos": [
+    { "modulo": "muebles",    "acciones": ["crear", "leer", "editar"] },
+    { "modulo": "computo",    "acciones": ["crear", "leer", "editar"] },
+    { "modulo": "balistico",  "acciones": ["crear", "leer", "editar"] },
+    { "modulo": "inmuebles",  "acciones": ["crear", "leer", "editar"] },
+    { "modulo": "vehiculos",  "acciones": ["crear", "leer", "editar"] },
+    { "modulo": "control",    "acciones": ["crear", "leer", "editar"] },
+    { "modulo": "catalogo",   "acciones": ["crear", "leer", "editar"] }
+  ]
+}
+```
+
+---
+
+## Available modules
+
+<Tabs>
+  <Tab title="Inventory">
+    | Module | Description |
+    |--------|-------------|
+    | `dashboard` | Overview statistics and summary charts |
+    | `muebles` | Movable property (furniture, equipment) |
+    | `computo` | Computing devices and peripherals |
+    | `balistico` | Ballistic / weaponry assets |
+    | `inmuebles` | Real estate and buildings |
+    | `vehiculos` | Vehicle fleet |
+    | `control` | Asset control and tracking records |
+    | `catalogo` | Shared asset catalogue |
+  </Tab>
+  <Tab title="Administration">
+    | Module | Description |
+    |--------|-------------|
+    | `usuarios` | User account management |
+    | `roles` | Role and permission configuration |
+    | `imagenes` | Asset image upload manager |
+    | `importador` | Bulk spreadsheet import tool |
+
+    <Warning>
+      Granting any permission on an administration module requires entering your administrator credentials in a security confirmation dialog. Only level-1 administrators can approve this action.
+    </Warning>
+  </Tab>
+</Tabs>
+
+---
+
+## Built-in role permission matrix
+
+The table below shows what each predefined role can do. A checkmark means the action is granted; a dash means it is not.
+
+| Module | Action | ADMIN | DIRECTOR | COORDINADOR | AUXILIAR_ADMINISTRATIVO |
+|--------|--------|:-----:|:--------:|:-----------:|:-----------------------:|
+| `dashboard` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `muebles` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `muebles` | crear | ✓ | ✓ | ✓ | — |
+| `muebles` | editar | ✓ | ✓ | ✓ | — |
+| `muebles` | eliminar | ✓ | ✓ | — | — |
+| `computo` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `computo` | crear | ✓ | ✓ | ✓ | — |
+| `computo` | editar | ✓ | ✓ | ✓ | — |
+| `computo` | eliminar | ✓ | ✓ | — | — |
+| `balistico` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `balistico` | crear | ✓ | ✓ | ✓ | — |
+| `balistico` | editar | ✓ | ✓ | ✓ | — |
+| `balistico` | eliminar | ✓ | ✓ | — | — |
+| `inmuebles` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `inmuebles` | crear | ✓ | ✓ | ✓ | — |
+| `inmuebles` | editar | ✓ | ✓ | ✓ | — |
+| `inmuebles` | eliminar | ✓ | ✓ | — | — |
+| `vehiculos` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `vehiculos` | crear | ✓ | ✓ | ✓ | — |
+| `vehiculos` | editar | ✓ | ✓ | ✓ | — |
+| `vehiculos` | eliminar | ✓ | ✓ | — | — |
+| `control` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `control` | crear | ✓ | ✓ | ✓ | — |
+| `control` | editar | ✓ | ✓ | ✓ | — |
+| `control` | eliminar | ✓ | ✓ | — | — |
+| `catalogo` | leer | ✓ | ✓ | ✓ | ✓ (if assigned) |
+| `catalogo` | crear | ✓ | ✓ | ✓ | — |
+| `catalogo` | editar | ✓ | ✓ | ✓ | — |
+| `catalogo` | eliminar | ✓ | ✓ | — | — |
+| `usuarios` | leer | ✓ | ✓ | — | — |
+| `usuarios` | crear | ✓ | — | — | — |
+| `usuarios` | editar | ✓ | — | — | — |
+| `usuarios` | eliminar | ✓ | — | — | — |
+| `roles` | leer | ✓ | ✓ | — | — |
+| `roles` | crear | ✓ | — | — | — |
+| `roles` | editar | ✓ | — | — | — |
+| `roles` | eliminar | ✓ | — | — | — |
+| `imagenes` | leer | ✓ | — | — | — |
+| `imagenes` | crear | ✓ | — | — | — |
+| `imagenes` | eliminar | ✓ | — | — | — |
+| `importador` | leer | ✓ | — | — | — |
+| `importador` | crear | ✓ | — | — | — |
+
+<Note>
+  The ADMIN role does not rely on this permission list at runtime. The backend and frontend both detect admin status by checking whether the user holds a role with `nivel === 1` or the name `ADMIN`, and immediately grant full access without consulting the `permisos` array. The table above reflects the logical access model, not a stored permission record.
+</Note>
+
+---
+
+## How to verify a user's effective permissions
+
+1. Navigate to **Panel de Administración** → **Usuarios** tab.
+2. Locate the user in the table. The **Inventarios** column shows a quick summary badge:
+   - **Acceso Total** — the user holds a Director-level role.
+   - **Todos** — the user's combined roles cover all seven inventory modules.
+   - **Asignado** — the user has access to one or more (but not all) inventory modules.
+   - **Sin acceso** — no inventory module permissions are active.
+3. To see the exact permission set, open the user's assigned roles through the **Gestionar roles** panel and inspect each role's permission matrix in the **Roles** tab.
+
+---
+
+## Creating a role with custom permissions
+
+When the four built-in roles do not match your operational needs, create a custom role with exactly the module and action combination you require. See [Managing users and roles](/admin/users-roles#creating-a-custom-role) for the full step-by-step instructions.
+
+Common custom role patterns:
+
+<AccordionGroup>
+  <Accordion title="Read-only supervisor across all inventory">
+    Assign `leer` on all eight inventory modules (dashboard through catálogo). Leave crear, editar, and eliminar unchecked. Set nivel to 4 or 5.
+  </Accordion>
+  <Accordion title="Muebles-only editor">
+    Assign `leer`, `crear`, and `editar` on `muebles` only. The user sees no other inventory modules in the navigation. Set nivel to 4.
+  </Accordion>
+  <Accordion title="Reporting role with catalogue and control">
+    Assign `leer` on `catalogo` and `control`. No write actions. Set nivel to 5 or higher.
+  </Accordion>
+  <Accordion title="IT asset manager">
+    Assign `leer`, `crear`, `editar` on `computo`. Optionally add `leer` on `catalogo` so the user can reference the shared catalogue. Set nivel to 3.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Users and roles" icon="users" href="/admin/users-roles">
+    Create accounts, assign roles, and activate or deactivate users.
+  </Card>
+  <Card title="Importing data" icon="database" href="/admin/import-data">
+    Bulk-load asset records via spreadsheet and manage asset images.
+  </Card>
+</CardGroup>

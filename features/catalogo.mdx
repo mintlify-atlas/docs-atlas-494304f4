@@ -1,0 +1,134 @@
+---
+title: 'Asset catalog: harmonized classification reference'
+description: 'Manage the harmonized asset classification catalog — add, edit, and delete entries that are referenced by the CLAVE ARMONIZADA field across all modules.'
+keywords: ['catálogo', 'clasificación armonizada', 'subcuenta', 'clasificador', 'bienes', 'patrimonio']
+---
+
+El catálogo es el maestro de clasificaciones que sustenta la codificación de todos los bienes patrimoniales del sistema. Cada entrada del catálogo define una **clave de subcuenta** y un **código de clasificador** del sistema de clasificación armonizada, y su descripción correspondiente. Cuando registras un mueble, equipo de cómputo u otro bien, la clave armonizada que capturas debe corresponder a una entrada de este catálogo para garantizar la consistencia y la comparabilidad en reportes gubernamentales.
+
+## Estructura de una entrada del catálogo
+
+Cada entrada tiene exactamente cuatro campos:
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| Clave subcuenta | Texto | Clave alfanumérica de la subcuenta del clasificador armonizado |
+| Descripción subcuenta | Texto | Descripción del tipo de bien al que aplica la subcuenta |
+| Código clasificador | Número | Código numérico del clasificador de bienes del gobierno |
+| Descripción clasificador | Texto | Descripción oficial del clasificador correspondiente |
+
+La clave de subcuenta se muestra en color cian en la tabla para distinguirla visualmente de los demás campos.
+
+## Ver el catálogo
+
+<Steps>
+  <Step title="Navega al módulo Catálogo">
+    Selecciona **Catálogo** en el menú lateral izquierdo. La pantalla carga todas las entradas del catálogo de una sola petición al endpoint `/bienes/catalogo`.
+  </Step>
+  <Step title="Revisa la tabla de entradas">
+    La tabla muestra las cuatro columnas: Clave Subcuenta, Descripción Subcuenta, Código Clasificador y Descripción Clasificador. La tabla está paginada con 20 entradas por página.
+  </Step>
+  <Step title="Busca entradas específicas">
+    Usa la barra de búsqueda en la parte superior de la tabla. La búsqueda filtra simultáneamente en las cuatro columnas y desactiva la paginación para mostrar todos los resultados coincidentes.
+  </Step>
+</Steps>
+
+## Agregar una nueva entrada al catálogo
+
+<Steps>
+  <Step title="Haz clic en Agregar Registro">
+    El botón aparece en la esquina superior derecha. Sólo es visible si tu rol tiene el permiso `canCreateCatalogo`. Al hacer clic se abre el modal de creación.
+  </Step>
+  <Step title="Completa la clave de subcuenta">
+    Ingresa la clave alfanumérica de la subcuenta. Este valor debe coincidir con el catálogo oficial de clasificación armonizada que utiliza la entidad.
+  </Step>
+  <Step title="Escribe la descripción de la subcuenta">
+    Describe el tipo de bien al que aplica esta clave. Sé preciso: esta descripción aparece como referencia al registrar bienes en los módulos de inventario.
+  </Step>
+  <Step title="Ingresa el código del clasificador">
+    Escribe el código numérico del clasificador de bienes del gobierno. Este código identifica la categoría presupuestal del bien.
+  </Step>
+  <Step title="Escribe la descripción del clasificador">
+    Agrega la descripción oficial del clasificador. Esta descripción acompaña al código en reportes de auditoría.
+  </Step>
+  <Step title="Haz clic en Crear">
+    Al hacer clic en **Crear**, el sistema envía la nueva entrada al endpoint `POST /bienes/catalogo`. Verás una notificación de confirmación y la nueva entrada aparecerá en la tabla.
+  </Step>
+</Steps>
+
+## Editar una entrada existente
+
+<Steps>
+  <Step title="Ubica la entrada que deseas modificar">
+    Usa la barra de búsqueda o navega por las páginas para encontrar la entrada.
+  </Step>
+  <Step title="Haz clic en el ícono de edición">
+    El ícono de lápiz azul en la columna **Acciones** abre el modal de edición con todos los campos precargados. El ícono sólo aparece si tu rol tiene el permiso `canEditCatalogo`.
+  </Step>
+  <Step title="Actualiza los campos necesarios">
+    Modifica los valores que necesites corregir. Todos los campos son editables.
+  </Step>
+  <Step title="Haz clic en Actualizar">
+    El sistema envía los cambios al endpoint `PUT /bienes/catalogo/:id`. Si la operación es exitosa, verás una notificación de confirmación y la tabla se actualiza.
+  </Step>
+</Steps>
+
+## Eliminar una entrada del catálogo
+
+Haz clic en el ícono de papelera roja en la columna **Acciones** de la entrada que deseas eliminar. El sistema solicita confirmación antes de proceder.
+
+<Warning>
+Eliminar una entrada del catálogo puede afectar los registros de inventario que la referencian en el campo **Clave armonizada**. Esos registros conservarán el valor de clave original, pero ya no habrá una entrada en el catálogo que lo respalde. Verifica que ningún bien activo use la clave antes de eliminarla.
+</Warning>
+
+## Cómo se usa el catálogo en los módulos de inventario
+
+Cuando creas o editas un bien en cualquier módulo de inventario (Muebles, Cómputo, Inmuebles, etc.), el campo **Clave armonizada** debe contener una clave de subcuenta que exista en el catálogo. El campo acepta texto libre, por lo que es responsabilidad del operador ingresar una clave válida.
+
+<Tip>
+Antes de registrar un nuevo tipo de bien, verifica que su clave armonizada ya esté en el catálogo. Si no existe, agrégala primero en este módulo para mantener la consistencia del inventario.
+</Tip>
+
+La clave armonizada cumple dos propósitos:
+
+1. **Clasificación presupuestal** — permite agrupar bienes por tipo para reportes de hacienda y auditorías.
+2. **Trazabilidad** — facilita encontrar todos los bienes de un mismo tipo usando la barra de búsqueda de cualquier módulo.
+
+## Generador de etiquetas
+
+El módulo de Catálogo incluye soporte para el generador de etiquetas. Selecciona una o más entradas con las casillas de verificación y haz clic en **Generar etiquetas** para crear etiquetas imprimibles. Puedes elegir qué campos incluir en la etiqueta:
+
+- Clave subcuenta
+- Descripción subcuenta
+- Código clasificador
+- Descripción clasificador
+
+## Roles y permisos
+
+| Operación | Permiso requerido |
+|-----------|-------------------|
+| Ver el catálogo | `canViewCatalogo` |
+| Agregar entradas | `canCreateCatalogo` |
+| Editar entradas | `canEditCatalogo` |
+| Eliminar entradas | `canDeleteCatalogo` |
+
+<Info>
+El rol de Coordinador y superiores tienen acceso de escritura al catálogo. Los roles de consulta sólo pueden ver las entradas sin modificarlas. Si necesitas agregar una clave que no existe, contacta a un usuario Coordinador para que la registre.
+</Info>
+
+## Preguntas frecuentes
+
+<AccordionGroup>
+  <Accordion title="¿Puedo tener dos entradas con la misma clave de subcuenta?">
+    La interfaz no aplica validación de unicidad en el cliente. Sin embargo, duplicar claves puede generar inconsistencias en los reportes. Si necesitas una variante de una clave existente, usa códigos de clasificador distintos o ajusta la descripción para diferenciarlas claramente.
+  </Accordion>
+  <Accordion title="¿El catálogo se carga completo en memoria?">
+    Sí. A diferencia de los módulos de inventario que usan paginación en el servidor para manejar grandes volúmenes, el catálogo carga todos sus registros en una sola petición. Esto es eficiente porque el catálogo típicamente contiene cientos de entradas, no decenas de miles.
+  </Accordion>
+  <Accordion title="¿Puedo importar el catálogo desde un archivo Excel o CSV?">
+    La importación masiva no está disponible en la interfaz gráfica actual. Las entradas deben registrarse una a una a través del formulario, o pueden cargarse directamente en la base de datos por un administrador técnico.
+  </Accordion>
+  <Accordion title="¿Qué significa 'clasificación armonizada'?">
+    La clasificación armonizada es el sistema oficial que estandariza la codificación de bienes muebles e inmuebles en las entidades del sector público en México, facilitando la comparabilidad de inventarios entre organismos y el cumplimiento de normativas de la Auditoría Superior de la Federación.
+  </Accordion>
+</AccordionGroup>

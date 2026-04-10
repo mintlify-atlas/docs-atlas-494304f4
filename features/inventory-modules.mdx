@@ -1,0 +1,352 @@
+---
+title: 'Inventory modules: complete guide to all 6 modules'
+description: 'How each inventory module works — Muebles, Cómputo, Vehículos, Inmuebles, Balístico, and Control — covering fields, filters, and role permissions.'
+keywords: ['inventario', 'muebles', 'cómputo', 'vehículos', 'inmuebles', 'balístico', 'control', 'CRUD']
+---
+
+El sistema cuenta con seis módulos de inventario especializados, cada uno diseñado para un tipo de bien patrimonial distinto. Todos comparten la misma estructura de interfaz —barra de búsqueda, tabla paginada, modal de creación/edición— pero difieren en los campos que capturan y las opciones de filtrado disponibles. Este documento describe cada módulo en detalle y explica los patrones de UI comunes a todos ellos.
+
+## Patrones comunes a todos los módulos
+
+Antes de revisar cada módulo individualmente, es útil conocer los elementos que comparten todos ellos.
+
+### Barra de búsqueda
+
+Cada módulo tiene una barra de búsqueda de texto libre que filtra sobre **todos los registros cargados en memoria**. La búsqueda es insensible a mayúsculas y busca simultáneamente en todas las columnas visibles. Cuando hay una búsqueda activa, se desactiva la paginación y se muestran todos los resultados coincidentes en una sola lista.
+
+Para limpiar la búsqueda, borra el texto del campo. La tabla vuelve automáticamente a la paginación normal.
+
+### Carga de registros
+
+Los módulos cargan todos los registros al abrir la pantalla, en páginas de 200 registros por petición, hasta un máximo de 10 000 registros por carga. Un indicador de progreso muestra el número de página que se está cargando ("Cargando página 3..."). Una vez completada la carga, aparece una notificación con el total de registros obtenidos.
+
+### Paginación
+
+Sin búsqueda activa, los registros se muestran de 20 en 20. Usa los controles de paginación en la parte inferior de la tabla para navegar entre páginas.
+
+### Selección y etiquetas
+
+La columna izquierda de la tabla contiene casillas de verificación. Puedes seleccionar registros individualmente o usar la casilla del encabezado para seleccionar todos los de la página actual. Al seleccionar uno o más registros aparecen dos botones en el encabezado de la página:
+
+- **Generar etiquetas** — abre el generador de etiquetas donde puedes elegir qué campos incluir en la etiqueta imprimible.
+- **Imprimir seleccionados** — abre un diálogo de impresión optimizado para formato de tabla.
+
+### Modal de creación y edición
+
+Al hacer clic en **Nuevo [bien]** o en el ícono de edición de un registro, se abre un modal con el formulario correspondiente. El botón de envío se desactiva mientras la petición está en curso para prevenir envíos duplicados.
+
+### Indicador de imagen
+
+La columna **Imagen** muestra un ícono que indica si el registro tiene una fotografía adjunta. Está disponible en todos los módulos.
+
+### Códigos de color para condición física
+
+Los módulos que registran condición física usan insignias de colores consistentes:
+
+| Condición | Color |
+|-----------|-------|
+| BUENO | Verde |
+| REGULAR | Amarillo |
+| MALO | Rojo |
+
+---
+
+## Módulos en detalle
+
+<Tabs>
+  <Tab title="Muebles">
+    ### Módulo de muebles
+
+    El módulo de muebles registra los bienes muebles generales de la administración municipal: sillas, escritorios, archiveros, libreros y cualquier mobiliario o equipo menor que no pertenezca a otras categorías especializadas.
+
+    #### Campos
+
+    | Campo | Descripción |
+    |-------|-------------|
+    | No. de resguardo | Número único que identifica el resguardo físico del bien |
+    | No. de inventario | Clave numérica de inventario patrimonial |
+    | Clave armonizada | Código del clasificador armonizado de bienes |
+    | Nombre del resguardante | Persona física responsable del bien |
+    | Unidad administrativa | Dirección o departamento al que pertenece |
+    | Ubicación actual | Área física donde se encuentra el bien |
+    | Descripción física del bien | Descripción detallada del bien |
+    | Marca | Fabricante del bien |
+    | Modelo | Modelo específico |
+    | No. de serie | Número de serie único del fabricante |
+    | Factura o documento que ampara | Número de factura o documento de adquisición |
+    | Fecha de adquisición | Fecha en que se adquirió el bien |
+    | Valor de adquisición | Precio original de compra |
+    | Condición física del bien | BUENO / REGULAR / MALO |
+    | Observaciones | Notas adicionales (opcional) |
+
+    #### Filtros y búsqueda
+
+    La búsqueda en texto libre cubre todos los campos de la tabla. No hay filtros de columna adicionales en el módulo de Muebles; utiliza la barra de búsqueda para filtrar por unidad, resguardante, condición o cualquier otro valor.
+
+    #### Permisos requeridos
+
+    | Operación | Permiso |
+    |-----------|---------|
+    | Ver | `canViewMuebles` |
+    | Crear | `canCreateMuebles` |
+    | Editar | `canEditMuebles` |
+    | Eliminar | `canDeleteMuebles` |
+
+    <Tip>
+    Si no tienes el permiso `canViewMuebles`, verás una pantalla de acceso denegado al intentar abrir el módulo. Contacta al administrador del sistema para solicitar el acceso.
+    </Tip>
+  </Tab>
+
+  <Tab title="Cómputo">
+    ### Módulo de cómputo
+
+    El módulo de cómputo registra los equipos de tecnología de la información y comunicaciones: computadoras de escritorio, laptops, monitores, impresoras, servidores, proyectores y periféricos en general.
+
+    #### Campos
+
+    Comparte los mismos campos que Muebles (No. de resguardo, No. de inventario, Clave armonizada, Resguardante, Unidad administrativa, Ubicación, Descripción, Marca, Modelo, Factura, Fecha y Valor de adquisición, Condición física) más:
+
+    | Campo adicional | Descripción |
+    |-----------------|-------------|
+    | No. de serie | Admite múltiples series separadas por comas (ej. `280090037, 280090038`) |
+    | Observación | Campo de observaciones independiente |
+
+    Cuando un registro tiene más de dos números de serie, la tabla muestra los primeros dos y una etiqueta **+N más** para no saturar la columna.
+
+    #### Filtros disponibles
+
+    El módulo de Cómputo incluye un panel de filtros dedicado con tres controles:
+
+    - **Marca** — campo de texto libre para filtrar por fabricante.
+    - **Unidad administrativa** — campo de texto libre.
+    - **Condición** — desplegable con opciones BUENO, REGULAR y MALO.
+
+    Los filtros se aplican en el servidor al recargar la lista; cambiar cualquier filtro dispara una nueva carga de registros.
+
+    #### Permisos requeridos
+
+    | Operación | Permiso |
+    |-----------|---------|
+    | Ver | `canViewComputo` |
+    | Crear | `canCreateComputo` |
+    | Editar | `canEditComputo` |
+    | Eliminar | `canDeleteComputo` |
+  </Tab>
+
+  <Tab title="Vehículos">
+    ### Módulo de vehículos
+
+    El módulo de vehículos registra el parque vehicular municipal: automóviles, camionetas, motocicletas, maquinaria y cualquier otro vehículo de propiedad del ayuntamiento o en comodato.
+
+    #### Campos
+
+    | Campo | Descripción |
+    |-------|-------------|
+    | Clave | Clave interna del vehículo en el inventario |
+    | Marca | Fabricante del vehículo |
+    | Tipo | Tipo de vehículo (automóvil, camioneta, motocicleta, etc.) |
+    | Color | Color del vehículo |
+    | Placas | Número de placas de circulación |
+    | Matrícula | Matrícula oficial |
+    | Serie | Número de serie del chasis (VIN) |
+    | No. de motor | Número de identificación del motor |
+    | Tarjeta de circulación | Número o estado de la tarjeta |
+    | Verificación | Estado o número de verificación vehicular |
+    | Tenencia | Estado o referencia del pago de tenencia |
+    | Estado físico del vehículo | BUENO / REGULAR / MALO |
+    | No. de factura | Número de factura de adquisición |
+    | Valor factura | Precio en factura |
+    | Precio en libros | Valor contable actual |
+    | Nombre del resguardante | Persona responsable del vehículo |
+    | Propiedad / Comodato | Indica si es propiedad del ayuntamiento o en comodato |
+    | Ubicación | Lugar donde se resguarda habitualmente |
+    | Observaciones | Notas adicionales |
+
+    #### Filtros disponibles
+
+    El módulo de Vehículos ofrece tres filtros independientes que se pueden combinar:
+
+    - **Marca** — desplegable dinámico que lista las marcas presentes en los registros cargados.
+    - **Tipo** — desplegable dinámico con los tipos registrados.
+    - **Estado físico** — desplegable con BUENO, REGULAR y MALO.
+
+    Haz clic en **Limpiar filtros** para restablecer los tres a su valor vacío.
+
+    #### Permisos requeridos
+
+    | Operación | Permiso |
+    |-----------|---------|
+    | Ver | `canViewVehiculos` |
+    | Crear | `canCreateVehiculos` |
+    | Editar | `canEditVehiculos` |
+    | Eliminar | `canDeleteVehiculos` |
+  </Tab>
+
+  <Tab title="Inmuebles">
+    ### Módulo de inmuebles
+
+    El módulo de inmuebles registra los bienes raíces municipales: terrenos, edificios, instalaciones deportivas, parques y cualquier bien inmueble en posesión o propiedad del ayuntamiento.
+
+    #### Campos
+
+    | Campo | Descripción |
+    |-------|-------------|
+    | Número de inventario | Clave de inventario del bien inmueble |
+    | Clave armonizada | Código del clasificador armonizado |
+    | Descripción del bien inmueble | Descripción detallada del inmueble |
+    | Número del documento que ampara la propiedad | Número del título, escritura u otro documento legal |
+    | Documento que ampara la propiedad | Tipo de documento (escritura, título, acta, etc.) |
+    | Responsable de guardia y custodia del documento | Persona que resguarda físicamente los documentos |
+    | Situación legal del bien inmueble | EN REGLA / EN TRAMITE / PENDIENTE |
+    | Ubicación | Dirección o referencia geográfica del inmueble |
+    | Uso o destino | Para qué se usa el inmueble |
+    | Forma de adquisición | Cómo se obtuvo (compra, donación, expropiación, etc.) |
+    | Fecha de adquisición / movimiento | Año del movimiento de adquisición |
+    | Valor de adquisición / movimiento | Valor registrado al momento de adquisición |
+    | Observaciones | Notas adicionales |
+
+    La situación legal usa insignias de color: verde para **EN REGLA** y amarillo para **EN TRAMITE** o **PENDIENTE**.
+
+    #### Filtros disponibles
+
+    Inmuebles sólo cuenta con la barra de búsqueda global. No tiene filtros de columna adicionales.
+
+    #### Permisos requeridos
+
+    | Operación | Permiso |
+    |-----------|---------|
+    | Ver | `canViewInmuebles` |
+    | Crear | `canCreateInmuebles` |
+    | Editar | `canEditInmuebles` |
+    | Eliminar | `canDeleteInmuebles` |
+
+    <Info>
+    La fecha de adquisición se almacena como el año (número entero), no como una fecha completa.
+    </Info>
+  </Tab>
+
+  <Tab title="Balístico">
+    ### Módulo de equipo balístico
+
+    El módulo balístico registra el equipo de protección personal y material balístico: chalecos antibalas, cascos, rodilleras, coderas y otros equipos de protección asignados al personal de seguridad.
+
+    #### Campos
+
+    | Campo | Descripción |
+    |-------|-------------|
+    | Nombre del resguardante | Persona a quien está asignado el equipo |
+    | Unidades | Cantidad de unidades del artículo |
+    | Descripción | Descripción del tipo de equipo |
+    | Marca | Fabricante |
+    | Modelo | Modelo específico |
+    | No. de serie | Número(s) de serie, separados por comas si son varios |
+    | Observaciones | Notas adicionales |
+
+    Al igual que en Cómputo, cuando un registro tiene más de dos números de serie la tabla muestra los primeros dos y un botón **+N más** que expande la lista completa en línea al hacer clic.
+
+    <Note>
+    El módulo balístico no captura condición física ni valor de adquisición. El enfoque es el control de custodia y la trazabilidad por número de serie.
+    </Note>
+
+    #### Filtros disponibles
+
+    - **Marca** — desplegable dinámico.
+    - **Unidades** — desplegable dinámico que lista las cantidades presentes en los registros.
+
+    #### Permisos requeridos
+
+    | Operación | Permiso |
+    |-----------|---------|
+    | Ver | `canViewBalistico` |
+    | Crear | `canCreateBalistico` |
+    | Editar | `canEditBalistico` |
+    | Eliminar | `canDeleteBalistico` |
+  </Tab>
+
+  <Tab title="Control">
+    ### Módulo de bienes de control
+
+    El módulo de control registra bienes que requieren seguimiento especial por su naturaleza o valor: radios de comunicación, equipos de cómputo de seguridad, armamento no balístico y otros activos sujetos a control estricto.
+
+    #### Campos
+
+    | Campo | Descripción |
+    |-------|-------------|
+    | No. resguardo | Número de resguardo del bien |
+    | No. de inventario | Clave de inventario |
+    | Clave armonizada | Código del clasificador armonizado |
+    | Nombre del resguardante | Persona responsable del bien |
+    | Unidad administrativa | Dirección o departamento |
+    | Ubicación actual | Lugar físico de resguardo |
+    | Unidad | Identificador de unidad operativa |
+    | Descripción física del bien | Descripción detallada |
+    | Marca | Fabricante |
+    | Modelo | Modelo |
+    | No. de serie | Número(s) de serie, separados por comas |
+    | Factura o documento que ampara | Referencia del documento de adquisición |
+    | Fecha de adquisición | Fecha de compra |
+    | Valor de adquisición | Precio original |
+    | Condición física del bien | BUENO / REGULAR / MALO |
+    | Observaciones | Notas adicionales |
+
+    #### Filtros disponibles
+
+    El módulo de Control sólo cuenta con la barra de búsqueda global. No tiene panel de filtros adicional.
+
+    #### Permisos requeridos
+
+    | Operación | Permiso |
+    |-----------|---------|
+    | Ver | `canViewControl` |
+    | Crear | `canCreateControl` |
+    | Editar | `canEditControl` |
+    | Eliminar | `canDeleteControl` |
+
+    <Warning>
+    Los bienes de control son activos sensibles. Verifica que el número de serie y el resguardante sean correctos antes de guardar un nuevo registro, ya que estos datos se usan para auditorías internas.
+    </Warning>
+  </Tab>
+</Tabs>
+
+---
+
+## Cómo crear un nuevo bien
+
+El flujo es el mismo en todos los módulos:
+
+<Steps>
+  <Step title="Abre el módulo correspondiente">
+    Selecciona el módulo en el menú lateral izquierdo (Muebles, Cómputo, Vehículos, etc.).
+  </Step>
+  <Step title="Haz clic en el botón de crear">
+    Cada módulo tiene un botón de acción principal en la esquina superior derecha: **Nuevo Mueble**, **Nuevo Equipo**, **Agregar Vehículo**, etc. Este botón sólo aparece si tu rol tiene el permiso de creación correspondiente.
+  </Step>
+  <Step title="Completa el formulario">
+    Rellena todos los campos obligatorios. Los campos marcados como requeridos muestran validación en el cliente antes de enviar. Haz clic en **Crear** para guardar.
+  </Step>
+  <Step title="Confirma el resultado">
+    Si la creación fue exitosa, verás una notificación de confirmación y la tabla se actualizará con el nuevo registro. Si hubo un error, verás un mensaje de error en rojo.
+  </Step>
+</Steps>
+
+## Cómo editar un bien existente
+
+<Steps>
+  <Step title="Ubica el registro en la tabla">
+    Usa la barra de búsqueda o navega entre páginas hasta encontrar el bien.
+  </Step>
+  <Step title="Haz clic en el ícono de edición">
+    El ícono de lápiz azul en la columna **Acciones** abre el modal de edición con los datos actuales precargados. El ícono sólo aparece si tu rol tiene el permiso de edición.
+  </Step>
+  <Step title="Modifica los campos necesarios">
+    Actualiza los campos deseados y haz clic en **Actualizar** para guardar los cambios.
+  </Step>
+</Steps>
+
+## Cómo eliminar un bien
+
+Haz clic en el ícono de papelera roja en la columna **Acciones** del registro que deseas eliminar. El sistema solicita confirmación antes de ejecutar la eliminación. Esta operación es irreversible.
+
+<Warning>
+La eliminación de un bien es permanente. No hay papelera de reciclaje ni opción de restauración. Si tienes dudas, edita el registro para marcar la condición como MALO en lugar de eliminarlo.
+</Warning>

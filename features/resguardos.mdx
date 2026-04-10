@@ -1,0 +1,173 @@
+---
+title: 'Resguardos: asset custody assignment and transfer'
+description: 'Learn what a resguardo is, how to assign an asset to a custodian, transfer custody to another person, and finalize the record when responsibility ends.'
+keywords: ['resguardo', 'custodia', 'transferencia', 'asignación', 'bienes', 'patrimonio']
+---
+
+Un resguardo es un registro formal de custodia que vincula un bien patrimonial con la persona física responsable de su cuidado y uso. Mientras un resguardo está activo, esa persona es la responsable oficial del bien ante la administración municipal. El módulo de Resguardos permite crear nuevas asignaciones, transferir la custodia a otro funcionario y cerrar el resguardo cuando la responsabilidad termina.
+
+## Qué es un resguardo
+
+Cada resguardo contiene los siguientes datos:
+
+| Campo | Descripción |
+|-------|-------------|
+| ID de resguardo | Identificador numérico único generado automáticamente |
+| Bien | El bien patrimonial asignado (vinculado por ID y número de inventario) |
+| Persona | El funcionario responsable (nombre completo) |
+| Fecha de asignación | Fecha en que se creó el resguardo |
+| Fecha de finalización | Fecha en que se cerró (sólo en resguardos finalizados) |
+| Observaciones | Notas sobre las condiciones de la asignación |
+| Estado | **Activo** (en vigor) o **Finalizado** (cerrado) |
+
+Un bien sólo puede tener un resguardo activo a la vez. Para reasignarlo, debes transferir el resguardo existente o finalizarlo antes de crear uno nuevo.
+
+## Vista del módulo
+
+Al abrir el módulo de Resguardos, los registros se presentan como tarjetas en una cuadrícula de dos columnas. Cada tarjeta muestra:
+
+- El nombre del bien y el ID del resguardo.
+- Una insignia de estado: **Activo** (fondo verde) o **Finalizado** (fondo gris).
+- El nombre de la persona responsable.
+- La fecha de asignación y, si aplica, la fecha de finalización.
+- Las observaciones del resguardo.
+- Para resguardos activos: botones de **Transferir** y **Finalizar**.
+
+### Filtrar por estado
+
+Usa el botón **Activos / Todos** en la esquina superior derecha para alternar entre:
+
+- **Activos** — muestra sólo los resguardos vigentes.
+- **Todos** — muestra activos y finalizados.
+
+Al cambiar el filtro, el sistema vuelve a cargar los datos del servidor para reflejar el estado correcto.
+
+## Crear un resguardo
+
+<Steps>
+  <Step title="Haz clic en Nuevo Resguardo">
+    El botón aparece en la esquina superior derecha de la pantalla. Al hacer clic se abre el modal de creación.
+  </Step>
+  <Step title="Selecciona el bien">
+    En el desplegable **Bien**, elige el bien que deseas asignar. Los bienes se muestran con su número de inventario y descripción para facilitar la identificación.
+  </Step>
+  <Step title="Selecciona la persona responsable">
+    En el desplegable **Persona**, elige al funcionario que recibirá la custodia. La lista incluye todas las personas registradas en el sistema.
+  </Step>
+  <Step title="Agrega observaciones (opcional)">
+    En el campo **Observaciones**, puedes registrar el estado del bien al momento de la entrega, condiciones especiales o cualquier nota relevante.
+  </Step>
+  <Step title="Haz clic en Crear">
+    Al hacer clic en **Crear**, el sistema registra el resguardo con la fecha actual como fecha de asignación. Verás una notificación de confirmación y la nueva tarjeta aparecerá en la lista.
+  </Step>
+</Steps>
+
+<Note>
+Si el bien ya tiene un resguardo activo, el sistema impedirá crear uno nuevo hasta que el resguardo existente sea transferido o finalizado.
+</Note>
+
+## Transferir un resguardo
+
+Usa la transferencia cuando la custodia de un bien pasa de una persona a otra sin interrumpir el ciclo de responsabilidad. La transferencia cierra el resguardo actual y crea uno nuevo automáticamente.
+
+<Steps>
+  <Step title="Ubica el resguardo activo en la lista">
+    Asegúrate de estar en la vista **Activos**. Encuentra la tarjeta del bien que deseas reasignar.
+  </Step>
+  <Step title="Haz clic en Transferir">
+    El botón está en la parte inferior de la tarjeta. Se abre el modal de transferencia con un resumen del bien y la persona actual.
+  </Step>
+  <Step title="Elige la nueva persona responsable">
+    En el desplegable **Nueva Persona**, selecciona al funcionario que recibirá la custodia. Puedes seleccionar a cualquier persona registrada, incluida la misma persona actual si necesitas renovar el resguardo.
+  </Step>
+  <Step title="Registra observaciones de transferencia (opcional)">
+    Documenta el motivo del cambio, el estado del bien al momento de la entrega o cualquier acuerdo relevante entre las partes.
+  </Step>
+  <Step title="Haz clic en Transferir">
+    El sistema finaliza el resguardo actual y crea uno nuevo para la persona seleccionada, todo en una sola operación atómica. Verás la nueva tarjeta con la persona actualizada.
+  </Step>
+</Steps>
+
+<Info>
+El resguardo anterior queda en el historial con estado **Finalizado** y conserva la fecha de inicio y fin para trazabilidad en auditorías.
+</Info>
+
+## Finalizar un resguardo
+
+Finaliza un resguardo cuando el bien es dado de baja, devuelto al almacén, destruido o cuando la responsabilidad termina sin que haya un nuevo responsable identificado.
+
+<Steps>
+  <Step title="Ubica la tarjeta del resguardo activo">
+    Encuentra el bien cuyo resguardo deseas cerrar en la vista **Activos**.
+  </Step>
+  <Step title="Haz clic en Finalizar">
+    El botón aparece junto al botón de Transferir en la parte inferior de la tarjeta. El sistema solicita confirmación antes de proceder.
+  </Step>
+  <Step title="Confirma la acción">
+    Al aceptar la confirmación, el sistema cierra el resguardo registrando la fecha actual como fecha de finalización. La tarjeta cambia al estado **Finalizado** (gris).
+  </Step>
+</Steps>
+
+<Warning>
+Finalizar un resguardo es una operación que no puede deshacerse desde la interfaz. Si finalizas un resguardo por error, deberás crear uno nuevo y asignar el bien nuevamente a la persona correcta.
+</Warning>
+
+## Ciclo de vida de un resguardo
+
+```
+Creación
+   │
+   ▼
+ ACTIVO ──── Transferir ──▶ FINALIZADO (anterior)
+   │                              │
+   │                        Nuevo ACTIVO (nueva persona)
+   │
+   └── Finalizar ──▶ FINALIZADO
+```
+
+Un resguardo activo puede tener dos transiciones:
+
+- **Transferencia** — cierra el resguardo actual y abre uno nuevo en una sola operación.
+- **Finalización** — cierra el resguardo sin crear uno nuevo.
+
+Los resguardos finalizados son de sólo lectura; no tienen botones de acción.
+
+## Filtros disponibles en la API
+
+Aunque la interfaz gráfica sólo ofrece el filtro activo/todos, la API del gateway acepta filtros adicionales que pueden aprovecharse en integraciones o reportes:
+
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `activos` | booleano | `true` para sólo activos, `false` para todos |
+| `persona` | texto | Filtra por nombre o ID de la persona responsable |
+| `bien` | texto | Filtra por número de inventario o descripción del bien |
+
+## Roles y permisos
+
+El módulo de Resguardos no aplica el mismo esquema de permisos granulares que los módulos de inventario (no hay `canViewResguardos` separado del acceso al módulo). Todo usuario autenticado que pueda navegar al módulo puede ver los resguardos activos.
+
+Las operaciones de creación, transferencia y finalización requieren que el usuario tenga acceso completo al módulo. Si ves los registros pero los botones de acción no aparecen, contacta al administrador del sistema para verificar tu nivel de acceso.
+
+<Tip>
+Para hacer una auditoría de custodia de un bien específico, cambia a la vista **Todos** y usa la búsqueda del nombre del bien o su número de inventario. Verás el historial completo de resguardos, incluyendo todos los responsables anteriores con sus fechas.
+</Tip>
+
+## Preguntas frecuentes
+
+<AccordionGroup>
+  <Accordion title="¿Puedo asignar el mismo bien a varias personas al mismo tiempo?">
+    No. Un bien sólo puede tener un resguardo activo en un momento dado. Si necesitas asignarlo a otra persona, usa la función de transferencia.
+  </Accordion>
+  <Accordion title="¿Los resguardos finalizados se pueden eliminar?">
+    Sí, la API permite eliminar un resguardo por ID, pero esta operación no está expuesta en la interfaz gráfica para preservar la trazabilidad. Los resguardos finalizados deben mantenerse como historial.
+  </Accordion>
+  <Accordion title="¿Qué sucede con el resguardo si el bien se elimina del inventario?">
+    La interfaz no realiza una verificación automática de integridad referencial al eliminar bienes. Si eliminas un bien que tiene resguardos activos, los resguardos permanecerán en la base de datos pero el campo del bien mostrará un ID sin descripción. Se recomienda finalizar todos los resguardos antes de eliminar un bien.
+  </Accordion>
+  <Accordion title="¿Puedo editar las observaciones de un resguardo activo?">
+    Sí. La API expone un endpoint `PUT /api/resguardos/:id` que permite actualizar el campo de observaciones sin cambiar el estado ni la fecha del resguardo. Esta función no está disponible directamente desde las tarjetas en la interfaz actual; para usarla se requiere acceso a la API.
+  </Accordion>
+  <Accordion title="¿Quiénes aparecen en el desplegable de personas?">
+    El desplegable lista todas las personas registradas en el catálogo de personas del sistema (`/api/personas`). Si la persona que buscas no aparece, un usuario con permisos de administración debe registrarla primero en el sistema.
+  </Accordion>
+</AccordionGroup>
